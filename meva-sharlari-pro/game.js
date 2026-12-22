@@ -241,7 +241,7 @@ class GameScene extends Phaser.Scene {
       if(this.pointerId!==pointer.id||!this.dragPoint)return;
       const dx=pointer.x-this.anchor.x,dy=pointer.y-this.anchor.y,len=Math.hypot(dx,dy),max=142;
       const ratio=len>max?max/len:1;
-      this.dragPoint={x:Phaser.Math.Clamp(this.anchor.x+dx*ratio,220,500),y:Phaser.Math.Clamp(this.anchor.y+dy*ratio,925,1175)};
+      this.dragPoint={x:Phaser.Math.Clamp(this.anchor.x+dx*ratio,220,500),y:Phaser.Math.Clamp(this.anchor.y+dy*ratio,this.anchor.y,this.anchor.y+142)};
       this.loadedFruit.setPosition(this.dragPoint.x,this.dragPoint.y);
     });
     this.input.on("pointerup",pointer=>{
@@ -290,7 +290,7 @@ class GameScene extends Phaser.Scene {
 
   releaseBird(x,y,fruit,index) {
     const bird=this.add.image(x,y,"bird").setDisplaySize(78,62).setTint(fruit.color).setDepth(9);
-    birdCount();
+    this.birdCount++;document.getElementById("birds").textContent=this.birdCount;
     const direction=index===0?-1:index===1?1:Phaser.Math.FloatBetween(-.35,.35);
     bird.setRotation(direction*.18);
     this.birdLayer.add(bird);this.birds.push(bird);
@@ -353,11 +353,6 @@ class GameScene extends Phaser.Scene {
     document.getElementById("birds").textContent=this.birdCount;
   }
 }
-function birdCount() {
-  const el=document.getElementById("birds");
-  el.textContent=String(Number(el.textContent||0)+1);
-}
-
 const config = {
   type: Phaser.AUTO,
   parent: "game",
