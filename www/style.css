@@ -8,3 +8,70 @@ button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transpar
 .game-top{display:flex;align-items:center;gap:12px;margin:14px 0 15px}.back-btn{width:42px;height:42px;border-radius:14px;background:#fff;font-size:26px;color:#6253b7;box-shadow:0 3px 12px #30245b12}.game-top>div:nth-child(2){flex:1}.progress-track{height:9px;border-radius:20px;background:#eee8dc;overflow:hidden;margin-bottom:20px}.progress-track div{height:100%;width:20%;background:linear-gradient(90deg,#ffbf52,#ff9e6b);border-radius:20px;transition:width .3s}.question-card{background:#fff;border:1px solid #f1eadc;border-radius:24px;padding:18px;text-align:center;box-shadow:0 7px 20px #44331808}.question-bubble{height:116px;display:grid;place-items:center;font-size:82px}.question-text{font-size:20px;font-weight:900;margin-top:4px}.question-hint{font-size:12px;color:#8991a1;margin-top:5px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.answer-btn{min-height:88px;border-radius:18px;background:white;border:2px solid #eee8dc;font-size:25px;font-weight:900;color:#34405b;box-shadow:0 4px 0 #e9e2d6;transition:.15s}.answer-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e9e2d6}.answer-btn.correct{border-color:#52c99c;background:#e8fbf2;color:#23966e}.answer-btn.wrong{border-color:#ff9a91;background:#fff0ef}.answer-btn:disabled{cursor:default}.feedback{margin-top:13px;padding:11px 14px;border-radius:14px;text-align:center;font-weight:900;font-size:14px;background:#e8fbf2;color:#218b68}.feedback.bad{background:#fff0ef;color:#d66a61}.next-btn{width:100%;margin-top:13px;background:#ffca55;color:#513d14;border-radius:15px;padding:13px;font-weight:900;box-shadow:0 4px 0 #e9ad36}.result-screen{text-align:center;padding-top:35px}.result-confetti{font-size:26px}.result-mascot{font-size:100px;margin:12px 0}.result-screen h1{font-size:34px}.result-screen p{color:#7b8498;font-size:14px;line-height:1.5}.earned-stars{display:inline-block;margin:12px 0 22px;background:#fff0c8;padding:12px 20px;border-radius:20px;color:#9a6b08}.earned-stars strong{font-size:21px}.result-screen .primary-btn{display:block;margin:0 auto}.text-btn{background:transparent;color:#8068df;font-weight:900;padding:18px}footer{padding:22px 2px 2px;display:flex;justify-content:space-between;color:#a0a5b0;font-size:10px}
 @media(min-width:600px){.app-shell{padding-left:34px;padding-right:34px}.hero{min-height:290px}.hero-art{font-size:168px}.game-card{min-height:145px}.question-card{padding:24px}.question-bubble{height:145px}}
 @media(max-width:380px){.app-shell{padding:0 14px 14px}.hero{padding:20px;min-height:240px}.hero h1{font-size:30px}.hero-art{font-size:112px;right:3px}.game-card{min-height:120px}.question-text{font-size:18px}}
+
+
+/* BILIMDON KIDS: yangi quvnoq interfeys */
+:root{--ink:#273451;--purple:#7658dc;--yellow:#ffc94f;--mint:#54cba5;--pink:#ff8eaa;--sky:#75c9f4}
+body{background:radial-gradient(circle at 8% 8%,#fff0c9 0 5%,transparent 5.2%),radial-gradient(circle at 92% 28%,#e8e1ff 0 7%,transparent 7.2%),#fff9ed}
+.app-shell{position:relative;overflow:hidden;background:linear-gradient(180deg,#fffaf0 0%,#fffdf9 62%,#f7fbff 100%);box-shadow:0 0 55px #6c5b3210}
+.topbar{height:82px;position:relative;z-index:2}
+.brand-mark{border-radius:15px;background:linear-gradient(145deg,#9a7bf3,#7055d8);box-shadow:0 5px 0 #5741b5,0 8px 18px #8068df35;transform:rotate(-6deg)}
+.brand strong{letter-spacing:1.8px}
+.stars-pill{background:linear-gradient(135deg,#fff7d8,#fff);border:1px solid #f8e4a7;color:#8c6510}
+.hero{min-height:285px;border-radius:32px;background:linear-gradient(125deg,#dcd5ff 0%,#eee8ff 48%,#dff8ed 100%);box-shadow:0 9px 0 #e7defd,0 16px 28px #7461b018}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero:before{width:175px;height:175px;right:35px;top:-92px;background:#ffffff50}
+.hero:after{width:95px;height:95px;right:135px;bottom:-58px;background:#fff8c75c}
+.hero-copy{max-width:62%}
+.eyebrow{color:#7456d4}
+.hero h1{font-size:clamp(32px,7vw,42px);letter-spacing:-1px}
+.hero p{font-size:14px;max-width:235px}
+.primary-btn{border-radius:17px;background:linear-gradient(135deg,#8b70ed,#7055d6);box-shadow:0 5px 0 #5c45bb,0 9px 18px #7358d633;padding:14px 20px}
+.primary-btn:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.hero-art{right:8px;bottom:12px;font-size:clamp(112px,27vw,158px);z-index:1}
+.sun{filter:drop-shadow(0 3px 2px #d49a3b30)}
+.section-heading{margin-top:31px}
+.section-heading h2{font-size:21px;letter-spacing:-.35px}
+.games-grid{gap:14px}
+.game-card{min-height:145px;border-radius:24px;padding:17px 16px 15px;border:2px solid #ffffffb8;box-shadow:0 5px 0 #26334b0b,0 9px 20px #26334b08;overflow:hidden}
+.game-card:before{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-18px;bottom:-27px;background:#ffffff65}
+.game-card:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;right:18px;bottom:20px;background:#ffffffa0}
+.card-letters{background:linear-gradient(145deg,#fff0d5,#ffe6bb)}
+.card-numbers{background:linear-gradient(145deg,#e4f5ff,#d7efff)}
+.card-colors{background:linear-gradient(145deg,#f1e9ff,#e8ddff)}
+.card-animals{background:linear-gradient(145deg,#e4f7e9,#d8f2df)}
+.game-emoji{font-size:36px;filter:drop-shadow(0 3px 2px #26334b12);margin-bottom:8px}
+.game-card b{font-size:17px;position:relative;z-index:1}
+.game-card small{font-size:11px;position:relative;z-index:1}
+.card-arrow{width:27px;height:27px;display:grid;place-items:center;background:#ffffffa8;border-radius:50%;right:12px;top:12px;z-index:1}
+.daily-note{margin-top:20px;border:1px solid #f1e6c9;background:linear-gradient(100deg,#fff9df,#fff 75%);border-radius:19px;padding:14px 16px;box-shadow:0 5px 14px #92742a0a}
+.daily-note>span{font-size:32px}
+.daily-note b{font-size:14px}
+.daily-note small{font-size:12px;line-height:1.4}
+.game-top{margin-top:18px}
+.back-btn{border-radius:15px;background:linear-gradient(145deg,#eee8ff,#fff);box-shadow:0 4px 0 #ded5fa;color:#6e55ce}
+.progress-pill{background:#fff8df;border-color:#f5e6b9;color:#89651a}
+.progress-track{height:11px;background:#eeeaf6;border:2px solid #fff}
+.progress-track div{background:linear-gradient(90deg,#ffc94f,#ff9a83,#9d82ed)}
+.question-card{border:2px solid #fff;background:linear-gradient(145deg,#fff,#fffcf3);border-radius:28px;box-shadow:0 7px 0 #eee8dc,0 13px 24px #40321b0a;padding:20px}
+.question-bubble{height:130px;font-size:clamp(76px,19vw,96px)}
+.question-text{font-size:clamp(19px,5vw,23px);line-height:1.25}
+.question-hint{font-size:13px}
+.answers{gap:13px;margin-top:20px}
+.answer-btn{min-height:94px;border:2px solid #fff;border-radius:22px;box-shadow:0 5px 0 #e6e1d7,0 8px 16px #26334b08;font-size:clamp(21px,6vw,27px)}
+.answer-btn:nth-child(1){background:#fff1d9}
+.answer-btn:nth-child(2){background:#e8f6ff}
+.answer-btn:nth-child(3){background:#f1eaff}
+.answer-btn:nth-child(4){background:#e7f8ed}
+.answer-btn.correct{background:#dff9eb;border:2px solid #62c99e;box-shadow:0 5px 0 #a8e4c6}
+.answer-btn.wrong{background:#fff0ef;border:2px solid #ffaaa2;box-shadow:0 5px 0 #ffd1cc}
+.feedback{border-radius:17px;padding:14px;background:linear-gradient(100deg,#e2faed,#f2fff8);font-size:15px}
+.feedback.bad{background:#fff0ed}
+.next-btn{border-radius:17px;padding:15px;background:linear-gradient(135deg,#ffdb72,#ffc34b);box-shadow:0 5px 0 #e4a72f;font-size:15px}
+.result-screen{padding:38px 10px 20px}
+.result-mascot{font-size:112px;filter:drop-shadow(0 7px 5px #46351c18)}
+.earned-stars{border:1px solid #f5df9a;box-shadow:0 5px 0 #f2e3bc}
+footer{padding-top:25px;color:#a3a5ad}
+button:focus-visible{outline:3px solid #8e77eb;outline-offset:3px}
+@media(max-width:420px){.app-shell{padding:0 14px 15px}.topbar{height:72px}.hero{min-height:255px;padding:21px 19px;border-radius:26px}.hero-copy{max-width:64%}.hero h1{font-size:31px}.hero-art{font-size:112px;right:1px;bottom:12px}.games-grid{gap:11px}.game-card{min-height:133px;padding:14px;border-radius:21px}.game-emoji{font-size:32px}.daily-note{padding:12px}.question-card{padding:15px}.question-bubble{height:112px}.answer-btn{min-height:82px;border-radius:19px}.result-screen{padding-top:25px}}
+@media(prefers-reduced-motion:reduce){.hero-art,.sun,.sparkle,.question-bubble,.result-mascot{animation:none!important}}
