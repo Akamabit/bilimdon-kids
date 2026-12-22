@@ -32,11 +32,17 @@ const games = {
 let currentGame=null,index=0,score=0,answered=false;
 let stars=Number(localStorage.getItem("bk-stars")||0);
 $("starCount").textContent=stars;
-function sound(ok){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type="sine";o.frequency.value=ok?660:220;g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);o.start();o.stop(ctx.currentTime+.23)}catch(e){}}
+let audioCtx=null,musicTimer=null,musicOn=false,musicStep=0;
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+function getAudio(){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
+function tone(freq,duration=.16,volume=.055,type="sine",when){const ctx=getAudio();if(!ctx)return;const start=when??ctx.currentTime;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.02)}
+function sound(ok){if(ok){tone(660,.13,.075);tone(880,.2,.055,"sine",getAudio()?.currentTime+.11)}else{tone(220,.2,.045,"triangle")}}
+function playMelody(){if(!musicOn)return;const ctx=getAudio();if(!ctx)return;const note=melody[musicStep%melody.length];tone(note,.28,.018,"sine",ctx.currentTime);if(musicStep%4===0)tone(note/2,.34,.012,"triangle",ctx.currentTime);musicStep++}
+function toggleMusic(){musicOn=!musicOn;const btn=$("musicBtn");btn.setAttribute("aria-pressed",String(musicOn));btn.textContent=musicOn?"🎵 Musiqa: ON":"🎵 Musiqa: OFF";if(musicOn){getAudio();playMelody();musicTimer=window.setInterval(playMelody,360)}else{window.clearInterval(musicTimer);musicTimer=null}}
 function show(id){["homeScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function startGame(key){currentGame=games[key];index=0;score=0;show("gameScreen");renderQuestion()}
 function renderQuestion(){
- const q=currentGame.questions[index];answered=false;
+ const q=currentGame.questions[index];answered=false;const card=$("gameScreen").querySelector(".question-card");card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");
  $("gameEyebrow").textContent=currentGame.eyebrow;$("gameTitle").textContent=currentGame.title;
  $("progress").textContent=`${index+1} / ${currentGame.questions.length}`;
  $("progressFill").style.width=((index+1)/currentGame.questions.length*100)+"%";
@@ -48,7 +54,7 @@ function renderQuestion(){
 function choose(btn,value,correct){
  if(answered)return;answered=true;
  const ok=value===correct;
- if(ok){score++;stars++;localStorage.setItem("bk-stars",stars);$("starCount").textContent=stars;btn.classList.add("correct");$("feedback").textContent=["Barakalla! ⭐","Ajoyib! To‘g‘ri topding! 🎉","Zo‘r ish! 🌟"][Math.floor(Math.random()*3)];$("feedback").classList.remove("bad");sound(true)}
+ if(ok){score++;stars++;localStorage.setItem("bk-stars",stars);$("starCount").textContent=stars;$("starsPill").classList.remove("bump");void $("starsPill").offsetWidth;$("starsPill").classList.add("bump");btn.classList.add("correct");$("feedback").textContent=["Barakalla! ⭐","Ajoyib! To‘g‘ri topding! 🎉","Zo‘r ish! 🌟"][Math.floor(Math.random()*3)];$("feedback").classList.remove("bad");sound(true)}
  else{btn.classList.add("wrong");$("feedback").textContent="Yana urinib ko‘ramiz! To‘g‘ri javob: "+correct+" 💛";$("feedback").classList.add("bad");sound(false)}
  document.querySelectorAll(".answer-btn").forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add("correct")});
  $("feedback").classList.remove("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=index===currentGame.questions.length-1?"Natijani ko‘rish ★":"Keyingisi ➜";
@@ -59,4 +65,6 @@ $("startBtn").addEventListener("click",()=>document.querySelector(".games-grid")
 $("backBtn").addEventListener("click",()=>show("homeScreen"));$("nextBtn").addEventListener("click",next);
 $("againBtn").addEventListener("click",()=>startGame(Object.keys(games).find(k=>games[k]===currentGame)));
 $("homeBtn").addEventListener("click",()=>show("homeScreen"));
+$("musicBtn").addEventListener("click",toggleMusic);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&musicOn){window.clearInterval(musicTimer);musicTimer=null}else if(!document.hidden&&musicOn&&!musicTimer){getAudio();playMelody();musicTimer=window.setInterval(playMelody,360)}});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
