@@ -135,7 +135,7 @@ function audioContext(){
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
   if(!audio){
     audio=new A();masterGain=audio.createGain();effectsGain=audio.createGain();musicGain=audio.createGain();
-    masterGain.gain.value=.82;effectsGain.gain.value=muted?0:.8;musicGain.gain.value=musicOn?.34:0;
+    masterGain.gain.value=.82;effectsGain.gain.value=muted?0:.8;musicGain.gain.value=musicOn ? .34 : 0;
     effectsGain.connect(masterGain);musicGain.connect(masterGain);masterGain.connect(audio.destination);
   }
   if(audio.state==="suspended")audio.resume();
