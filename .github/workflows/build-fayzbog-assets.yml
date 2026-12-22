@@ -1,0 +1,91 @@
+name: Build Fayzbog asset library
+
+on:
+  push:
+    branches: [fayzbog-assets]
+    paths:
+      - .github/workflows/build-fayzbog-assets.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download selected CC0 packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Tiddybub/2d-assets.git /tmp/cc0-assets
+          cd /tmp/cc0-assets
+          git sparse-checkout set             nature/foliage-pack             fantasy/oga-flowers-low-pixel             fantasy/oga-forest-tiles             fantasy/oga-16x16-tileset-water-grass-and-sand             fantasy/oga-grass-hedge             fantasy/oga-ivy-border             fantasy/oga-yellow-flowers-and-tall-mossy-trees             fantasy/roguelike-characters             fantasy/oga-2d-rpg-character-walk-spritesheet             characters/oga-average-female             ui/emotes-pack             misc/oga-music-loops             misc/oga-menu-music             misc/oga-instrumental-music3
+      - name: Assemble themed folder structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Fayzbog-Assets/{environment,characters,ui,emotes,audio,sources}
+          cp -R /tmp/cc0-assets/nature/foliage-pack Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/oga-flowers-low-pixel Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/oga-forest-tiles Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/oga-16x16-tileset-water-grass-and-sand Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/oga-grass-hedge Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/oga-ivy-border Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/oga-yellow-flowers-and-tall-mossy-trees Fayzbog-Assets/environment/
+          cp -R /tmp/cc0-assets/fantasy/roguelike-characters Fayzbog-Assets/characters/
+          cp -R /tmp/cc0-assets/fantasy/oga-2d-rpg-character-walk-spritesheet Fayzbog-Assets/characters/
+          cp -R /tmp/cc0-assets/characters/oga-average-female Fayzbog-Assets/characters/
+          cp -R /tmp/cc0-assets/ui/emotes-pack Fayzbog-Assets/emotes/
+          cp -R /tmp/cc0-assets/misc/oga-music-loops Fayzbog-Assets/audio/
+          cp -R /tmp/cc0-assets/misc/oga-menu-music Fayzbog-Assets/audio/
+          cp -R /tmp/cc0-assets/misc/oga-instrumental-music3 Fayzbog-Assets/audio/
+          cp /tmp/cc0-assets/LICENSE Fayzbog-Assets/sources/2d-assets-library-LICENSE.txt
+          cp /tmp/cc0-assets/catalog.json Fayzbog-Assets/sources/catalog.json
+      - name: Add Fayzbog usage guide
+        shell: bash
+        run: |
+          cat > Fayzbog-Assets/README_UZ.md <<'EOF'
+          # FAYZBOG' — Asset Kutubxonasi
+
+          ## Maqsad
+          Sokin, chiroyli, yuqoridan ko'rinadigan pixel-art bog'i. Bu kutubxona Phaser/Canvas asosidagi brauzer o'yini uchun tanlangan.
+
+          ## Papkalar
+          - environment/: daraxtlar, butalar, gullar, maysazor, suv, o'rmon tile-lari va bezaklar.
+          - characters/: umumiy personaj sprite-sheetlari va portret.
+          - ui/: (avvalgi umumiy to'plamda) panel va ikonlar uchun UI kit.
+          - emotes/: chat reaksiyalari va hissiyot ikonkalari.
+          - audio/: musiqa looplari va fon kuylar.
+          - sources/: asl katalog va litsenziya.
+
+          ## Litsenziya
+          Tanlangan Tiddybub/2d-assets katalogining root LICENSE fayli va har bir pack ichidagi SOURCE.md / License.txt fayllarini saqlang. Katalog bu aktivlarni CC0-1.0 sifatida belgilaydi. CC0 bo'yicha foydalanish, o'zgartirish, tijoriy loyihada ishlatish va qayta tarqatish mumkin; muallifni ko'rsatish talab qilinmaydi. Har bir aktivning original manba va litsenziya qaydini alohida tekshirish kerak.
+
+          ## Muhim texnik eslatma
+          Kutubxonada bir nechta turli pixel scale va art yo'nalishi mavjud. Bitta ekranda aralashtirmasdan, avval asosiy park uchun bir xil 16x16/32x32 tile grid va mos palitrani tanlash kerak. Foliage pack ayrim variantlari 3D billboard materiallari sifatida mo'ljallangan; ularni 2D top-down mapda faqat mos keladigan PNG sprite/tilesheet variantlaridan foydalaning.
+          EOF
+          cat > Fayzbog-Assets/SOURCES.md <<'EOF'
+          # Manbalar
+          - Curated CC0 asset catalog: https://github.com/Tiddybub/2d-assets
+          - Kenney Foliage Pack: https://kenney.nl/assets/foliage-pack
+          - OpenGameArt Flowers (low-pixel): https://opengameart.org/content/flowers-low-pixel
+          - OpenGameArt Forest Tiles: https://opengameart.org/content/forest-tiles
+          - OpenGameArt Water, Grass and Sand tiles: https://opengameart.org/content/16x16-tileset-water-grass-and-sand
+          - Kenney Roguelike Characters: https://kenney.nl/assets/roguelike-characters
+          - OpenGameArt RPG character walk spritesheet: https://opengameart.org/content/2d-rpg-character-walk-spritesheet
+          - OpenGameArt Average Female Portrait: https://opengameart.org/content/average-female
+          - Kenney Emotes Pack: https://kenney.nl/assets/emotes-pack
+          - OpenGameArt Music Loops: https://opengameart.org/content/music-loops
+          - OpenGameArt Menu Music: https://opengameart.org/content/menu-music
+          - OpenGameArt Instrumental Music: https://opengameart.org/content/instrumental-music3
+          - CC0 license reference: https://creativecommons.org/publicdomain/zero/1.0/
+          EOF
+          find Fayzbog-Assets -type f | sort > Fayzbog-Assets/FILE_INDEX.txt
+          cd Fayzbog-Assets
+          zip -qr ../Fayzbog-Assets.zip .
+      - name: Upload Fayzbog asset archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: fayzbog-assets
+          path: Fayzbog-Assets.zip
+          retention-days: 30
