@@ -24,6 +24,9 @@
   const roleById = Object.fromEntries(personas.map(p => [p.id,p]));
   let selected = null, playerName = "Mehmon", activeChat = "global", privateTarget = "aziza";
   let mood = "🌱", audioOn = false, micStream = null, audio = null;
+  const REALTIME_SERVER_URL = String(window.FAYZBOG_SERVER_URL || "");
+  let socket = null, realtimeReady = false, lastNetworkMove = 0, activeVoiceRoom = null;
+  const remotePlayers = new Map(), voicePeers = new Map();
   const keys = new Set(), touchKeys = new Set();
   const world = {w:2200,h:1400};
   const player = {x:1030,y:680,vx:0,vy:0,dir:0,walk:0};
@@ -53,7 +56,7 @@
   function enterGarden(){
     playerName=($("player-name").value||"Mehmon").trim().slice(0,18)||"Mehmon";
     $("header-name").textContent=playerName;$("header-avatar").textContent=selected.icon;
-    player.x=1030;player.y=680;showScreen("world");resizeCanvas();buildBackground();renderPeople();setChat("global");drawMiniMap();
+    player.x=1030;player.y=680;showScreen("world");resizeCanvas();buildBackground();renderPeople();setChat("global");drawMiniMap();connectRealtime();
     showToast("Xush kelibsiz, "+playerName+"! Bog‘ bo‘ylab sayrni boshlang.");
     requestAnimationFrame(loop);
   }
@@ -184,8 +187,8 @@
     // bird silhouettes in the upper part
     birds.forEach(b=>{const x=(b.x+time*.012*b.spd)%world.w,y=b.y+Math.sin(time*.001+b.phase)*9;ctx.strokeStyle="#f3f8e4";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-5,y);ctx.quadraticCurveTo(x-2,y-4,x,y);ctx.quadraticCurveTo(x+3,y-4,x+6,y);ctx.stroke();});
     // wandering visitors
-    const now=guests.map(g=>{const a=time*.00022+g.phase;return {...g,drawX:g.x+Math.sin(a)*31,drawY:g.y+Math.cos(a*.8)*20,walking:Math.abs(Math.sin(a))>0.15};});
-    now.forEach(g=>drawPerson(ctx,g.drawX,g.drawY,g,0,g.walking?time*.008+g.phase:0,false));
+    const now=realtimeReady?Array.from(remotePlayers.values()).map(g=>({...g,drawX:g.x,drawY:g.y})):guests.map(g=>{const a=time*.00022+g.phase;return {...g,drawX:g.x+Math.sin(a)*31,drawY:g.y+Math.cos(a*.8)*20,walking:Math.abs(Math.sin(a))>0.15};});
+    now.forEach(g=>drawPerson(ctx,g.drawX??g.x,g.drawY??g.y,g,0,g.walking?time*.008:0,false));
     const p=selected||personas[3];drawPerson(ctx,player.x,player.y,{...p,name:playerName},player.dir,player.walk,true);
     ctx.restore();
     drawMiniMap();
@@ -209,6 +212,7 @@
       const nx=player.x+player.vx*dt,ny=player.y+player.vy*dt;
       if(nx>35&&nx<world.w-35&&!inPond(nx,player.y))player.x=nx;
       if(ny>40&&ny<world.h-40&&!inPond(player.x,ny))player.y=ny;
+      if(realtimeReady&&socket&&time-lastNetworkMove>120){socket.emit("player:move",{x:player.x,y:player.y,dir:player.dir});lastNetworkMove=time;}
       drawWorld(time,dt);
     }
     requestAnimationFrame(loop);
@@ -216,7 +220,15 @@
   function inPond(x,y){const dx=(x-1710)/320,dy=(y-340)/195;return dx*dx+dy*dy<.92;}
   function renderPeople(){
     const box=$("people-list");box.innerHTML="";
-    guests.forEach(g=>{const row=document.createElement("button");row.className="person-row";row.type="button";row.style.border=0;row.style.background="transparent";row.style.padding=0;row.style.textAlign="left";row.innerHTML='<span class="person-avatar" style="--avatar-bg:'+g.bg+'">'+g.icon+'</span><span class="person-info"><b>'+g.name+'</b><small>'+g.role+'</small></span><i class="person-online"></i>';row.addEventListener("click",()=>openPrivate(g.id));box.appendChild(row);});
+    const entries=realtimeReady?Array.from(remotePlayers.values()):guests;
+    entries.forEach(g=>{
+      const row=document.createElement("button");row.className="person-row";row.type="button";
+      row.style.border=0;row.style.background="transparent";row.style.padding=0;row.style.textAlign="left";
+      const p=personas.find(q=>q.name===g.role)||{bg:g.bg||"#e9f0e5",icon:g.icon||"🌿"};
+      row.innerHTML='<span class="person-avatar" style="--avatar-bg:'+p.bg+'">'+(g.icon||p.icon)+'</span><span class="person-info"><b>'+escapeHtml(g.name)+'</b><small>'+escapeHtml(g.role||"Mehmon")+'</small></span><i class="person-online"></i>';
+      row.addEventListener("click",()=>openPrivate(g.id));box.appendChild(row);
+    });
+    $("people-count").textContent=realtimeReady?entries.length+" online":"6 mehmon · demo";
   }
 
   const defaultMessages=[
@@ -240,19 +252,138 @@
   function openPrivate(id){privateTarget=id;setChat("private");const guest=guests.find(g=>g.id===id);showToast((guest?.name||"Mehmon")+" bilan shaxsiy suhbat ochildi. (Sinov rejimi)");}
   function sendMessage(text){
     const clean=text.trim().slice(0,220);if(!clean)return;
+    $("chat-input").value="";
+    if(realtimeReady&&socket){
+      socket.emit("chat:send",{room:activeChat,text:clean,target:activeChat==="private"?privateTarget:undefined});
+      return;
+    }
     const msg={room:activeChat,name:playerName,text:clean,mine:true,time:new Date().toLocaleTimeString("uz-UZ",{hour:"2-digit",minute:"2-digit"})};
     if(activeChat==="private")msg.target=privateTarget;
-    messages.push(msg);saveMessages();renderChat();$("chat-input").value="";
-    if(activeChat!=="private"&&Math.random()>.35){const guest=guests[Math.floor(Math.random()*guests.length)];setTimeout(()=>{messages.push({room:activeChat,name:guest.name,id:guest.id,text:["Qanday go‘zal joy! 🌿","Siz bilan tanishganimdan xursandman.","Bu yerda vaqt juda yoqimli o‘tadi."][Math.floor(Math.random()*3)],time:"hozir"});saveMessages();if(activeChat!=="private")renderChat();},900+Math.random()*900);}
+    messages.push(msg);saveMessages();renderChat();
+    if(activeChat!=="private"){
+      const guest=guests[Math.floor(Math.random()*guests.length)];
+      setTimeout(()=>{
+        messages.push({room:activeChat,name:guest.name,id:guest.id,text:["Qanday go‘zal joy! 🌿","Siz bilan tanishganimdan xursandman.","Bu yerda vaqt juda yoqimli o‘tadi."][Math.floor(Math.random()*3)],time:"hozir"});
+        saveMessages();if(activeChat!=="private")renderChat();
+      },900+Math.random()*900);
+    }
+  }
+
+  function connectRealtime(){
+    if(!REALTIME_SERVER_URL){$("people-count").textContent="6 mehmon · demo";return;}
+    const script=document.createElement("script");
+    script.src=REALTIME_SERVER_URL+"/socket.io/socket.io.js";
+    script.onload=()=>{
+      if(!window.io){showToast("Online xizmat kutubxonasi yuklanmadi.");return;}
+      socket=window.io(REALTIME_SERVER_URL,{transports:["websocket","polling"],reconnection:true});
+      socket.on("connect",()=>{
+        realtimeReady=true;
+        $("local-status").innerHTML='<span class="pulse-dot"></span><span>Online</span>';
+        messages=[];saveMessages();renderPeople();
+        socket.emit("garden:join",{name:playerName,role:selected.name,icon:selected.icon,color:selected.color,x:player.x,y:player.y},ack=>{
+          if(!ack||!ack.ok){showToast("Bog‘ga ulanishda xatolik.");return;}
+        });
+        showToast("Fayzbog‘ serveriga ulandingiz.");
+      });
+      socket.on("disconnect",()=>{
+        realtimeReady=false;remotePlayers.clear();renderPeople();
+        $("local-status").innerHTML='<span class="pulse-dot"></span><span>Aloqa uzildi</span>';
+        showToast("Online aloqa uzildi. Qayta ulanish kutilmoqda.");
+      });
+      socket.on("garden:players",list=>{
+        remotePlayers.clear();(list||[]).forEach(p=>remotePlayers.set(p.id,p));renderPeople();
+      });
+      socket.on("garden:player-joined",p=>{remotePlayers.set(p.id,p);renderPeople();});
+      socket.on("player:moved",p=>{
+        const old=remotePlayers.get(p.id);
+        if(old){old.x=p.x;old.y=p.y;old.dir=p.dir;}
+      });
+      socket.on("garden:player-left",p=>{remotePlayers.delete(p.id);renderPeople();});
+      socket.on("chat:message",m=>{
+        if(!m)return;
+        messages.push({...m,mine:!!m.mine,target:m.target||undefined});
+        saveMessages();
+        if(m.room===activeChat&&(m.room!=="private"||m.target===privateTarget))renderChat();
+        if(m.room==="private"&&m.target!==privateTarget)$("message-indicator").style.display="block";
+      });
+      socket.on("voice:peer-joined",async p=>{try{await makeVoiceOffer(p.id);}catch(e){console.warn(e);}});
+      socket.on("voice:peer-left",p=>{
+        const pc=voicePeers.get(p.id);if(pc)pc.close();voicePeers.delete(p.id);
+        const audioEl=document.getElementById("voice-audio-"+p.id);if(audioEl)audioEl.remove();
+      });
+      socket.on("voice:signal",async data=>{try{await handleVoiceSignal(data);}catch(e){console.warn("Voice signal error",e);}});
+    };
+    script.onerror=()=>showToast("Online server manzili noto‘g‘ri yoki xizmat ishga tushmagan.");
+    document.head.appendChild(script);
+  }
+
+  function voicePeer(id){
+    let pc=voicePeers.get(id);if(pc)return pc;
+    pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+    if(micStream)micStream.getTracks().forEach(track=>pc.addTrack(track,micStream));
+    pc.onicecandidate=e=>{
+      if(e.candidate&&socket)socket.emit("voice:signal",{to:id,signal:{candidate:e.candidate}});
+    };
+    pc.ontrack=e=>{
+      let audioEl=document.getElementById("voice-audio-"+id);
+      if(!audioEl){audioEl=document.createElement("audio");audioEl.id="voice-audio-"+id;audioEl.autoplay=true;audioEl.playsInline=true;document.body.appendChild(audioEl);}
+      audioEl.srcObject=e.streams[0];audioEl.play().catch(()=>{});
+    };
+    voicePeers.set(id,pc);return pc;
+  }
+  async function makeVoiceOffer(id){
+    if(!micStream||!socket)return;
+    const pc=voicePeer(id),offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    socket.emit("voice:signal",{to:id,signal:{description:pc.localDescription}});
+  }
+  async function handleVoiceSignal(data){
+    if(!data||!data.from||!data.signal)return;
+    const pc=voicePeer(data.from),signal=data.signal;
+    if(signal.description){
+      await pc.setRemoteDescription(signal.description);
+      if(signal.description.type==="offer"){
+        const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+        socket.emit("voice:signal",{to:data.from,signal:{description:pc.localDescription}});
+      }
+    }else if(signal.candidate){
+      try{await pc.addIceCandidate(signal.candidate);}catch(e){console.warn(e);}
+    }
+  }
+  async function joinVoiceRoom(room){
+    if(!realtimeReady||!socket){showToast("Ovozli xona uchun avval online serverga ulanish kerak.");return;}
+    if(!navigator.mediaDevices?.getUserMedia){showToast("Bu brauzer mikrofonni qo‘llamaydi.");return;}
+    try{
+      if(micStream)micStream.getTracks().forEach(t=>t.stop());
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      activeVoiceRoom=room;socket.emit("voice:join",room);
+      $("mic-status").textContent="Mikrofon faol. Ovozli xonaga ulandingiz.";
+      $("voice-room-state").textContent="Ulangan xona: "+(room==="lake"?"Ko‘l bo‘yi":room==="rose"?"Atirgul bog‘i":"Markaziy favvora");
+      showToast("Ovozli suhbat xonasiga qo‘shildingiz.");
+    }catch(e){$("mic-status").textContent="Mikrofon ruxsati berilmadi yoki qurilma topilmadi.";}
+  }
+  function leaveVoiceRoom(){
+    if(socket)socket.emit("voice:leave");
+    voicePeers.forEach(pc=>pc.close());voicePeers.clear();
+    document.querySelectorAll("audio[id^='voice-audio-']").forEach(a=>a.remove());
+    if(micStream)micStream.getTracks().forEach(t=>t.stop());
+    micStream=null;activeVoiceRoom=null;
+    if($("mic-status"))$("mic-status").textContent="Ovozli xona tark etildi.";
+    showToast("Ovozli xona tark etildi.");
   }
 
   function showToast(text){const el=$("toast");el.textContent=text;el.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),2700);}
   function showModal(html){$("modal-content").innerHTML=html;$("modal-backdrop").classList.remove("hidden");}
   function hideModal(){$("modal-backdrop").classList.add("hidden");$("modal-content").innerHTML="";}
   function openVoice(){
-    showModal('<div class="section-kicker">OVOZLI SUHBAT</div><h3 class="modal-title">Bog‘dagi ovozli xonalar</h3><p class="modal-copy">Ovozli suhbat oynasi tayyorlandi. Hozircha mikrofonni faqat shu qurilmada tekshirish mumkin. Boshqa mehmonlarga real ovoz uzatish uchun server va WebRTC ulanishi keyingi bosqichda qo‘shiladi.</p><div class="voice-room-list"><button class="voice-room" data-room="center"><span>🌳</span><span><b>Markaziy favvora</b><small>Erkin suhbat xonasi</small></span></button><button class="voice-room" data-room="lake"><span>🦆</span><span><b>Ko‘l bo‘yi</b><small>Sokin suhbat xonasi</small></span></button><button class="voice-room" data-room="rose"><span>🌹</span><span><b>Atirgul bog‘i</b><small>Yangi tanishuvlar</small></span></button></div><div class="modal-note" id="mic-status">Mikrofon hali yoqilmagan.</div><div class="modal-actions"><button class="btn-primary" id="mic-start">Mikrofonni tekshirish</button><button class="back-link" id="mic-stop">To‘xtatish</button></div>');
-    document.querySelectorAll("[data-room]").forEach(b=>b.addEventListener("click",()=>showToast(b.dataset.room==="lake"?"Ko‘l bo‘yi xonasi tanlandi (demo).":b.dataset.room==="rose"?"Atirgul bog‘i xonasi tanlandi (demo).":"Markaziy favvora xonasi tanlandi (demo).")));
-    $("mic-start").addEventListener("click",async()=>{const s=$("mic-status");if(!navigator.mediaDevices?.getUserMedia){s.textContent="Bu brauzer mikrofonni tekshirishni qo‘llamayapti.";return;}try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});s.textContent="Mikrofon ruxsati olindi. Bu lokal sinov, ovoz boshqa mehmonlarga uzatilmaydi.";showToast("Mikrofon lokal sinov uchun yoqildi.");}catch(e){s.textContent="Mikrofon ruxsati berilmadi yoki qurilma topilmadi.";}});$("mic-stop").addEventListener("click",()=>{if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;$("mic-status").textContent="Mikrofon o‘chirildi.";});
+    const statusText=realtimeReady?"Online ovozli xona. Mikrofon ruxsatini bering va xonani tanlang.":"Server ulanmagan. Hozircha ovozli aloqa ishlamaydi.";
+    showModal('<div class="section-kicker">OVOZLI SUHBAT</div><h3 class="modal-title">Bog‘dagi ovozli xonalar</h3><p class="modal-copy">Xonaga kirgan mehmonlar WebRTC orqali bir-birini eshitishi mumkin. Mikrofon ruxsati talab qilinadi.</p><div class="voice-room-list"><button class="voice-room" data-room="center"><span>🌳</span><span><b>Markaziy favvora</b><small>Erkin suhbat xonasi</small></span></button><button class="voice-room" data-room="lake"><span>🦆</span><span><b>Ko‘l bo‘yi</b><small>Sokin suhbat xonasi</small></span></button><button class="voice-room" data-room="rose"><span>🌹</span><span><b>Atirgul bog‘i</b><small>Yangi tanishuvlar</small></span></button></div><div class="modal-note" id="mic-status">'+statusText+'</div><div id="voice-room-state" class="modal-note">Hozircha xonaga ulanmagansiz.</div><div class="modal-actions"><button class="btn-primary" id="mic-stop">Mikrofonni o‘chirish</button><button class="back-link" id="mic-leave">Xonadan chiqish</button></div>');
+    document.querySelectorAll("[data-room]").forEach(b=>b.addEventListener("click",()=>joinVoiceRoom(b.dataset.room)));
+    $("mic-stop").addEventListener("click",()=>{
+      if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=false);
+      $("mic-status").textContent="Mikrofon vaqtincha o‘chirildi.";
+    });
+    $("mic-leave").addEventListener("click",leaveVoiceRoom);
   }
   function openPeople(){showModal('<div class="section-kicker">BOG‘ DAGILAR</div><h3 class="modal-title">Yangi tanishuvlar</h3><p class="modal-copy">Quyidagi personajlar sinov muhitidagi namuna mehmonlar. Ularning ustiga bosib, shaxsiy suhbat oynasini oching.</p><div class="modal-people">'+guests.map(g=>'<button class="modal-person" data-person="'+g.id+'"><span class="person-avatar" style="--avatar-bg:'+g.bg+'">'+g.icon+'</span><span><b>'+g.name+'</b><small>'+g.role+'</small></span></button>').join("")+'</div>');
     document.querySelectorAll("[data-person]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.person;hideModal();openPrivate(id);}));
@@ -275,7 +406,7 @@
       const k=b.dataset.move;const start=e=>{e.preventDefault();touchKeys.add(k);};const stop=e=>{e.preventDefault();touchKeys.delete(k);};
       b.addEventListener("pointerdown",start);b.addEventListener("pointerup",stop);b.addEventListener("pointerleave",stop);b.addEventListener("pointercancel",stop);
     });
-    window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="f"||k==="e")interact();if(k==="escape")hideModal();});
+    window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k==="escape"){hideModal();return;}const target=e.target;if(target&&(target.tagName==="INPUT"||target.tagName==="TEXTAREA"||target.isContentEditable))return;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="f"||k==="e")interact();});
     window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>{keys.clear();touchKeys.clear();});
     window.addEventListener("resize",resizeCanvas);
   }
