@@ -8,3 +8,45 @@ button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transpar
 .game-top{display:flex;align-items:center;gap:12px;margin:14px 0 15px}.back-btn{width:42px;height:42px;border-radius:14px;background:#fff;font-size:26px;color:#6253b7;box-shadow:0 3px 12px #30245b12}.game-top>div:nth-child(2){flex:1}.progress-track{height:9px;border-radius:20px;background:#eee8dc;overflow:hidden;margin-bottom:20px}.progress-track div{height:100%;width:20%;background:linear-gradient(90deg,#ffbf52,#ff9e6b);border-radius:20px;transition:width .3s}.question-card{background:#fff;border:1px solid #f1eadc;border-radius:24px;padding:18px;text-align:center;box-shadow:0 7px 20px #44331808}.question-bubble{height:116px;display:grid;place-items:center;font-size:82px}.question-text{font-size:20px;font-weight:900;margin-top:4px}.question-hint{font-size:12px;color:#8991a1;margin-top:5px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.answer-btn{min-height:88px;border-radius:18px;background:white;border:2px solid #eee8dc;font-size:25px;font-weight:900;color:#34405b;box-shadow:0 4px 0 #e9e2d6;transition:.15s}.answer-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e9e2d6}.answer-btn.correct{border-color:#52c99c;background:#e8fbf2;color:#23966e}.answer-btn.wrong{border-color:#ff9a91;background:#fff0ef}.answer-btn:disabled{cursor:default}.feedback{margin-top:13px;padding:11px 14px;border-radius:14px;text-align:center;font-weight:900;font-size:14px;background:#e8fbf2;color:#218b68}.feedback.bad{background:#fff0ef;color:#d66a61}.next-btn{width:100%;margin-top:13px;background:#ffca55;color:#513d14;border-radius:15px;padding:13px;font-weight:900;box-shadow:0 4px 0 #e9ad36}.result-screen{text-align:center;padding-top:35px}.result-confetti{font-size:26px}.result-mascot{font-size:100px;margin:12px 0}.result-screen h1{font-size:34px}.result-screen p{color:#7b8498;font-size:14px;line-height:1.5}.earned-stars{display:inline-block;margin:12px 0 22px;background:#fff0c8;padding:12px 20px;border-radius:20px;color:#9a6b08}.earned-stars strong{font-size:21px}.result-screen .primary-btn{display:block;margin:0 auto}.text-btn{background:transparent;color:#8068df;font-weight:900;padding:18px}footer{padding:22px 2px 2px;display:flex;justify-content:space-between;color:#a0a5b0;font-size:10px}
 @media(min-width:600px){.app-shell{padding-left:34px;padding-right:34px}.hero{min-height:290px}.hero-art{font-size:168px}.game-card{min-height:145px}.question-card{padding:24px}.question-bubble{height:145px}}
 @media(max-width:380px){.app-shell{padding:0 14px 14px}.hero{padding:20px;min-height:240px}.hero h1{font-size:30px}.hero-art{font-size:112px;right:3px}.game-card{min-height:120px}.question-text{font-size:18px}}
+
+
+/* Quvnoq animatsiyalar va musiqa boshqaruvi */
+.top-actions{display:flex;align-items:center;gap:8px}
+.music-btn{background:#fff;border:1px solid #eee5d7;border-radius:999px;padding:9px 12px;color:#6253b7;font-size:11px;font-weight:900;box-shadow:0 3px 10px #57421a0c;transition:transform .18s,background .18s}
+.music-btn[aria-pressed="true"]{background:#eee9ff;border-color:#cfc4ff;color:#6651c4}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active{transform:scale(.95)}
+.primary-btn:active,.next-btn:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #6752c4}
+.game-card:hover,.answer-btn:hover,.primary-btn:hover,.next-btn:hover{filter:brightness(1.025)}
+.hero-art{animation:mascotFloat 3.2s ease-in-out infinite}
+.sun{animation:sunSpin 12s linear infinite}
+.sparkle{animation:sparklePulse 1.8s ease-in-out infinite}
+.s2{animation-delay:.7s}
+.question-card.pop{animation:cardPop .42s cubic-bezier(.2,.8,.2,1)}
+.question-bubble{animation:emojiBounce .55s ease}
+.answer-btn{animation:answerIn .35s both}
+.answer-btn:nth-child(2){animation-delay:.05s}
+.answer-btn:nth-child(3){animation-delay:.1s}
+.answer-btn:nth-child(4){animation-delay:.15s}
+.answer-btn.correct{animation:correctPop .42s ease}
+.answer-btn.wrong{animation:wrongShake .32s ease}
+.feedback:not(.hidden){animation:feedbackIn .28s ease}
+.next-btn:not(.hidden){animation:feedbackIn .3s ease}
+#starsPill.bump{animation:starBump .55s ease}
+.result-mascot{animation:mascotFloat 1.8s ease-in-out infinite}
+.result-confetti{animation:confettiWiggle 1.2s ease-in-out infinite}
+.screen:not(.hidden){animation:screenIn .3s ease}
+@keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+@keyframes sparklePulse{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+@keyframes cardPop{0%{transform:scale(.97);opacity:.7}65%{transform:scale(1.015)}100%{transform:scale(1);opacity:1}}
+@keyframes emojiBounce{0%{transform:scale(.7) rotate(-8deg)}65%{transform:scale(1.13) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes answerIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes correctPop{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes feedbackIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes starBump{0%,100%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}70%{transform:scale(1.08) rotate(4deg)}}
+@keyframes confettiWiggle{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.08)}}
+@keyframes screenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+@media(max-width:380px){.top-actions{gap:5px}.music-btn{padding:8px 9px;font-size:10px}.stars-pill{padding:8px 10px}}
