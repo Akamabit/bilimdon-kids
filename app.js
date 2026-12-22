@@ -33,12 +33,12 @@ let currentGame=null,index=0,score=0,answered=false;
 let stars=Number(localStorage.getItem("bk-stars")||0);
 $("starCount").textContent=stars;
 let audioCtx=null,musicTimer=null,musicOn=false,musicStep=0;
-const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33,659.25,783.99,880,783.99,698.46,659.25,587.33,523.25];
 function getAudio(){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
 function tone(freq,duration=.16,volume=.055,type="sine",when){const ctx=getAudio();if(!ctx)return;const start=when??ctx.currentTime;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.02)}
 function sound(ok){if(ok){tone(660,.13,.075);tone(880,.2,.055,"sine",getAudio()?.currentTime+.11)}else{tone(220,.2,.045,"triangle")}}
-function playMelody(){if(!musicOn)return;const ctx=getAudio();if(!ctx)return;const note=melody[musicStep%melody.length];tone(note,.28,.018,"sine",ctx.currentTime);if(musicStep%4===0)tone(note/2,.34,.012,"triangle",ctx.currentTime);musicStep++}
-function toggleMusic(){musicOn=!musicOn;const btn=$("musicBtn");btn.setAttribute("aria-pressed",String(musicOn));btn.textContent=musicOn?"🎵 Musiqa: ON":"🎵 Musiqa: OFF";if(musicOn){getAudio();playMelody();musicTimer=window.setInterval(playMelody,360)}else{window.clearInterval(musicTimer);musicTimer=null}}
+function playMelody(){if(!musicOn)return;const ctx=getAudio();if(!ctx)return;const t=ctx.currentTime;const note=melody[musicStep%melody.length];tone(note,.31,.022,"sine",t);tone(note*1.5,.19,.008,"sine",t+.035);if(musicStep%4===0){tone(note/2,.48,.016,"triangle",t);tone(note*2,.16,.007,"sine",t+.08)}if(musicStep%4===2)tone(note*1.25,.2,.008,"sine",t+.06);musicStep++}
+function toggleMusic(){musicOn=!musicOn;const btn=$("musicBtn");btn.setAttribute("aria-pressed",String(musicOn));btn.textContent=musicOn?"🎵 Musiqa: ON":"🎵 Musiqa: OFF";if(musicOn){getAudio();playMelody();musicTimer=window.setInterval(playMelody,390)}else{window.clearInterval(musicTimer);musicTimer=null}}
 function show(id){["homeScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function startGame(key){currentGame=games[key];index=0;score=0;show("gameScreen");renderQuestion()}
 function renderQuestion(){
@@ -66,5 +66,5 @@ $("backBtn").addEventListener("click",()=>show("homeScreen"));$("nextBtn").addEv
 $("againBtn").addEventListener("click",()=>startGame(Object.keys(games).find(k=>games[k]===currentGame)));
 $("homeBtn").addEventListener("click",()=>show("homeScreen"));
 $("musicBtn").addEventListener("click",toggleMusic);
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&musicOn){window.clearInterval(musicTimer);musicTimer=null}else if(!document.hidden&&musicOn&&!musicTimer){getAudio();playMelody();musicTimer=window.setInterval(playMelody,360)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&musicOn){window.clearInterval(musicTimer);musicTimer=null}else if(!document.hidden&&musicOn&&!musicTimer){getAudio();playMelody();musicTimer=window.setInterval(playMelody,390)}});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
