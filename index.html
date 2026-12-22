@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#fff5d9">
+<meta name="description" content="3–5 yoshli bolalar uchun o‘zbek tilidagi quvnoq ta’limiy o‘yin.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>Bilimdon Kids</title>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">★</div><div><strong>BILIMDON</strong><small>KIDS</small></div></div>
+    <div class="stars-pill">⭐ <span id="starCount">0</span></div>
+  </header>
+  <main id="app">
+    <section class="screen home-screen" id="homeScreen">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">SALOM, KICHKINToy!</span>
+          <h1>O‘ynaymizmi,<br><em>bilimdon?</em></h1>
+          <p>Har kuni ozgina o‘yin, ko‘p yangi bilim!</p>
+          <button class="primary-btn" id="startBtn">Boshladik! <span>➜</span></button>
+        </div>
+        <div class="hero-art" aria-label="Quvnoq ayiqcha">🐻‍❄️<span class="sun">☀️</span><span class="sparkle s1">✦</span><span class="sparkle s2">✦</span></div>
+      </div>
+      <div class="section-heading"><div><span class="eyebrow">BILIM OLAMIGA SAYOHAT</span><h2>Qaysi o‘yinni tanlaymiz?</h2></div><span class="tiny-cloud">☁️</span></div>
+      <div class="games-grid">
+        <button class="game-card card-letters" data-game="letters"><span class="game-emoji">🔤</span><b>Harflar</b><small>Alifboni taniymiz</small><span class="card-arrow">↗</span></button>
+        <button class="game-card card-numbers" data-game="numbers"><span class="game-emoji">🔢</span><b>Sonlar</b><small>Sanashni o‘rganamiz</small><span class="card-arrow">↗</span></button>
+        <button class="game-card card-colors" data-game="colors"><span class="game-emoji">🎨</span><b>Ranglar</b><small>Ranglarni topamiz</small><span class="card-arrow">↗</span></button>
+        <button class="game-card card-animals" data-game="animals"><span class="game-emoji">🐼</span><b>Hayvonlar</b><small>Do‘stlarimizni bilamiz</small><span class="card-arrow">↗</span></button>
+      </div>
+      <div class="daily-note"><span>🌈</span><div><b>Sen uddalaysan!</b><small>Har bir to‘g‘ri javob uchun yulduz olasan.</small></div></div>
+    </section>
+    <section class="screen game-screen hidden" id="gameScreen">
+      <div class="game-top"><button class="back-btn" id="backBtn" aria-label="Orqaga">←</button><div><span class="eyebrow" id="gameEyebrow">O‘YIN</span><h2 id="gameTitle">Harflar</h2></div><div class="progress-pill" id="progress">1 / 5</div></div>
+      <div class="progress-track"><div id="progressFill"></div></div>
+      <div class="question-card">
+        <div class="question-bubble" id="questionEmoji">🍎</div>
+        <div class="question-text" id="questionText">Qaysi harf bilan boshlanadi?</div>
+        <div class="question-hint" id="questionHint">Rasmga diqqat bilan qara!</div>
+      </div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback hidden" id="feedback" role="status"></div>
+      <button class="next-btn hidden" id="nextBtn">Keyingisi <span>➜</span></button>
+    </section>
+    <section class="screen result-screen hidden" id="resultScreen">
+      <div class="result-confetti">🎉 ✨ 🎊</div>
+      <div class="result-mascot">🦊</div>
+      <span class="eyebrow">BARAKALLA!</span>
+      <h1>Sen zo‘r <em>bilimdon!</em></h1>
+      <p id="resultText">Ajoyib! Sen barcha savollarga javob berding.</p>
+      <div class="earned-stars">⭐ <strong id="earnedStars">5</strong> ta yulduz</div>
+      <button class="primary-btn" id="againBtn">Yana o‘ynaymiz <span>➜</span></button>
+      <button class="text-btn" id="homeBtn">Bosh sahifaga qaytish</button>
+    </section>
+  </main>
+  <footer><span>Made with ♥ for little learners</span><span>Bilimdon Kids · 1.0</span></footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
