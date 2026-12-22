@@ -1,0 +1,10 @@
+{
+  "name": "Bilimdon Kids",
+  "short_name": "Bilimdon",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff8e9",
+  "theme_color": "#fff5d9",
+  "lang": "uz",
+  "description": "3–5 yoshli bolalar uchun o‘zbek tilidagi ta’limiy o‘yin."
+}
