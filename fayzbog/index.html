@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17392d">
+  <meta name="description" content="Fayzbog' — virtual bog'da sayr, suhbat va yangi tanishuvlar uchun sokin onlayn maskan.">
+  <title>Fayzbog' — Virtual bog'</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <main id="app">
+    <section id="welcome" class="screen welcome-screen">
+      <div class="welcome-top">
+        <div class="brand-lockup">
+          <div class="brand-mark">✿</div>
+          <div><div class="brand-name">FAYZBOG‘</div><div class="brand-sub">Sokinlik. Suhbat. Yangi tanishuvlar.</div></div>
+        </div>
+        <div class="top-pill"><span class="pulse-dot"></span> Virtual bog‘ olamiga xush kelibsiz</div>
+      </div>
+      <div class="welcome-layout">
+        <div class="welcome-copy">
+          <div class="eyebrow"><span>✦</span> O‘ZINGIZ UCHUN BIR OZ TINCHLIK</div>
+          <h1>Shoshilmang.<br><em>Sayr qiling.</em><br>Yangi insonlar bilan tanishing.</h1>
+          <p>Fayzbog‘ — chiroyli bog‘ bo‘ylab sayr qilib, suhbat qurish va o‘zingizga o‘xshagan insonlarni topish uchun yaratilgan virtual maskan.</p>
+          <div class="welcome-actions">
+            <button id="choose-start" class="btn-primary">Bog‘ga kirish <span>↗</span></button>
+            <div class="micro-note"><span>⌁</span> Hozircha sinov muhiti</div>
+          </div>
+          <div class="welcome-stats">
+            <div><b>01</b><span>Personajni tanlang</span></div>
+            <div><b>02</b><span>Bog‘da sayr qiling</span></div>
+            <div><b>03</b><span>Suhbat boshlang</span></div>
+          </div>
+        </div>
+        <div class="welcome-art">
+          <div class="art-glow"></div>
+          <div class="garden-card">
+            <img src="https://raw.githubusercontent.com/Tiddybub/2d-assets/main/fantasy/roguelike-characters/Sample.png" alt="Pixel art bog‘ manzarasi" class="garden-preview">
+            <div class="garden-card-overlay"></div>
+            <div class="preview-caption"><span class="preview-dot"></span> FAYZBOG‘ MARKAZI <small>Har kuni ochiq</small></div>
+          </div>
+          <div class="floating-note note-one">☀️ <span>Yengil sayr</span></div>
+          <div class="floating-note note-two">🕊️ <span>Samimiy suhbat</span></div>
+          <div class="floating-note note-three">🌿 <span>Tabiat qo‘ynida</span></div>
+        </div>
+      </div>
+      <div class="welcome-footer"><span>© 2026 FAYZBOG‘</span><span>Bir-biringizga mehr bilan.</span><span class="demo-tag">PROTOTYPE · 0.1</span></div>
+    </section>
+
+    <section id="character-select" class="screen select-screen hidden">
+      <div class="select-top">
+        <button class="back-link" id="back-welcome">← Orqaga</button>
+        <div class="brand-lockup compact"><div class="brand-mark">✿</div><div><div class="brand-name">FAYZBOG‘</div><div class="brand-sub">Personaj tanlash</div></div></div>
+        <div class="top-pill"><span class="pulse-dot"></span> Yangi sayohat boshlanmoqda</div>
+      </div>
+      <div class="select-content">
+        <div class="section-kicker">01 / SIZNING OBRAZINGIZ</div>
+        <h2>Bog‘da qanday ko‘rinishda bo‘lasiz?</h2>
+        <p class="select-intro">Kasbingiz yoki kayfiyatingizga yaqin personajni tanlang. Bu faqat virtual obraz, o‘zingiz haqingizda xohlagan nomni yozishingiz mumkin.</p>
+        <div class="profile-name-row">
+          <label for="player-name">Bog‘dagi ismingiz</label>
+          <input id="player-name" maxlength="18" value="Mehmon" autocomplete="nickname" placeholder="Ismingizni kiriting">
+        </div>
+        <div id="persona-grid" class="persona-grid"></div>
+        <div class="select-bottom">
+          <div class="selected-summary"><span class="summary-avatar" id="summary-avatar">🌿</span><div><small>Tanlangan obraz</small><b id="summary-role">Bog‘bon</b></div></div>
+          <button id="enter-garden" class="btn-primary" disabled>Bog‘ga kirish <span>↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="world" class="screen world-screen hidden">
+      <header class="game-header">
+        <div class="game-brand"><div class="brand-mark">✿</div><div><b>FAYZBOG‘</b><small>Virtual bog‘</small></div></div>
+        <div class="weather-chip"><span>☀</span><div><b>Bahor nafasi</b><small>Yoqimli kun</small></div></div>
+        <div class="game-header-right">
+          <div class="local-status"><span class="pulse-dot"></span><span>Sinov rejimi</span></div>
+          <button id="sound-toggle" class="icon-button" title="Musiqani yoqish/o‘chirish">♫</button>
+          <button id="voice-open" class="voice-button"><span>◉</span> Ovozli suhbat</button>
+          <button id="profile-open" class="profile-chip"><span id="header-avatar">🌿</span><b id="header-name">Mehmon</b><span>⌄</span></button>
+        </div>
+      </header>
+      <div class="world-layout">
+        <aside class="side-rail">
+          <button class="rail-button active" data-panel="explore" title="Sayr">⌖<small>Sayr</small></button>
+          <button class="rail-button" data-panel="people" title="Bog‘dagilar">♧<small>Insonlar</small></button>
+          <button class="rail-button" data-panel="messages" title="Xabarlar">✉<small>Xabarlar</small><i id="message-indicator"></i></button>
+          <button class="rail-button" data-panel="emotes" title="Kayfiyat">☺<small>Kayfiyat</small></button>
+          <div class="rail-spacer"></div>
+          <button class="rail-button" id="help-button" title="Yordam">?</button>
+        </aside>
+        <section class="world-stage">
+          <div class="stage-label"><span class="leaf-mark">✿</span><div><b>Markaziy bog‘</b><small>Atrofni tomosha qiling va sayr qiling</small></div></div>
+          <canvas id="game-canvas" aria-label="Fayzbog‘ virtual bog‘i"></canvas>
+          <div class="stage-gradient"></div>
+          <div class="map-widget"><div class="map-title"><span>BOG‘ XARITASI</span><span>⌖</span></div><canvas id="mini-map" width="150" height="100"></canvas><div class="map-legend"><span><i class="legend-you"></i> Siz</span><span><i class="legend-other"></i> Mehmonlar (demo)</span></div></div>
+          <div class="interaction-hint" id="interaction-hint"><span>F</span> Yaqin inson bilan suhbatlashish</div>
+          <div class="walk-controls"><span>HARAKAT</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>yoki ← ↑ ↓ →</small></div>
+          <div class="mobile-pad" aria-label="Harakat tugmalari">
+            <button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
+          </div>
+          <div class="stage-bottom-left"><span class="soft-leaf">❧</span> Nafas rostlang. Bu yerda hech qayerga shoshilish shart emas.</div>
+        </section>
+        <aside class="right-dock">
+          <section class="dock-panel people-panel">
+            <div class="panel-heading"><div><b>Bog‘dagilar</b><small id="people-count">6 mehmon · demo</small></div><button class="subtle-icon" data-panel="people">···</button></div>
+            <div id="people-list" class="people-list"></div>
+            <button class="see-all" data-panel="people">Barchasini ko‘rish <span>→</span></button>
+          </section>
+          <section class="dock-panel chat-panel">
+            <div class="chat-heading"><div><b id="chat-title">Umumiy suhbat</b><small id="chat-subtitle">Bog‘dagi hamma uchun</small></div><span class="chat-live-dot"></span></div>
+            <div class="chat-tabs">
+              <button class="chat-tab active" data-chat="global">Umumiy</button>
+              <button class="chat-tab" data-chat="nearby">Yaqin</button>
+              <button class="chat-tab" data-chat="private">Shaxsiy</button>
+            </div>
+            <div class="chat-thread" id="chat-thread"></div>
+            <form id="chat-form" class="chat-composer">
+              <input id="chat-input" maxlength="220" autocomplete="off" placeholder="Xabar yozing..." aria-label="Xabar yozing">
+              <button type="submit" aria-label="Yuborish">➤</button>
+            </form>
+            <div class="chat-footnote"><span>●</span> Xabarlar hozircha shu qurilmada saqlanadi</div>
+          </section>
+          <section class="dock-panel mood-panel">
+            <div class="panel-heading"><div><b>Kayfiyat ulashing</b><small>Bog‘ga qanday kayfiyatda keldingiz?</small></div></div>
+            <div class="mood-buttons"><button data-mood="🌱" title="Yangi boshlanish">🌱</button><button data-mood="😊" title="Xursand">😊</button><button data-mood="☕" title="Tinchlik">☕</button><button data-mood="🌸" title="Bahor">🌸</button><button data-mood="🕊️" title="Xotirjamlik">🕊️</button></div>
+          </section>
+        </aside>
+      </div>
+      <div id="toast" class="toast hidden"></div>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <section class="modal-card" id="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
