@@ -163,8 +163,8 @@ function initEngine(){
 }
 function setEngineActive(on){
   initEngine();if(!engineGain)return;
-  const t=audio.currentTime;engineGain.gain.setTargetAtTime(on&&!muted?.105:.0001,t,.12);
-  roadNoiseGain.gain.setTargetAtTime(on&&!muted?.018:.0001,t,.16);
+  const t=audio.currentTime;engineGain.gain.setTargetAtTime(on && !muted ? .105 : .0001,t,.12);
+  roadNoiseGain.gain.setTargetAtTime(on && !muted ? .018 : .0001,t,.16);
 }
 function updateEngine(){
   if(!engineOsc1||!audio)return;
@@ -174,8 +174,8 @@ function updateEngine(){
   engineOsc1.frequency.setTargetAtTime(rpm,t,.08);engineOsc2.frequency.setTargetAtTime(rpm*.5,t,.08);
   engineFilter.frequency.setTargetAtTime(260+speed*.68,t,.12);
   noiseFilter.frequency.setTargetAtTime(300+speed*.8,t,.18);
-  engineGain.gain.setTargetAtTime(muted?.0001:.055+speed/720*.07,t,.13);
-  roadNoiseGain.gain.setTargetAtTime(muted?.0001:.009+speed/720*.012,t,.16);
+  engineGain.gain.setTargetAtTime(muted ? .0001 : .055+speed/720*.07,t,.13);
+  roadNoiseGain.gain.setTargetAtTime(muted ? .0001 : .009+speed/720*.012,t,.16);
 }
 function soundCoin(){beep(880,.09,.055);setTimeout(()=>beep(1180,.13,.04),65)}
 function crashSound(){beep(125,.36,.08,"sawtooth");setTimeout(()=>beep(75,.3,.05,"triangle"),90)}
@@ -189,6 +189,17 @@ function hornSound(){
 }
 function indicatorTick(){
   if(muted)return;beep(1120,.045,.018,"square");beep(760,.05,.009,"triangle");
+}
+function trafficPassSound(offset){
+  if(muted)return;const a=audioContext();if(!a)return;
+  const t=a.currentTime,o=a.createOscillator(),filter=a.createBiquadFilter(),gain=a.createGain();
+  o.type="sawtooth";o.frequency.setValueAtTime(165+Math.min(Math.abs(offset),220)*.18,t);o.frequency.exponentialRampToValueAtTime(82,t+.42);
+  filter.type="lowpass";filter.frequency.setValueAtTime(620,t);filter.frequency.exponentialRampToValueAtTime(260,t+.4);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.035,t+.08);gain.gain.exponentialRampToValueAtTime(.0001,t+.46);
+  const pan=a.createStereoPanner?a.createStereoPanner():null;
+  o.connect(filter);filter.connect(gain);
+  if(pan){pan.pan.value=clamp(offset/(road().width*.5),-1,1);gain.connect(pan);pan.connect(effectsGain)}else gain.connect(effectsGain);
+  o.start(t);o.stop(t+.48);
 }
 function musicTick(){
   if(state!=="playing"||!musicOn)return;
@@ -205,7 +216,7 @@ function setSoundButton(){
 }
 function setMusicButton(){
   $("musicBtn").textContent=musicOn?"🎵":"🎶";$("musicBtn").setAttribute("aria-pressed",String(musicOn));
-  if(musicGain)musicGain.gain.setTargetAtTime(musicOn?.34:0,audio.currentTime,.05);
+  if(musicGain)musicGain.gain.setTargetAtTime(musicOn ? .34 : 0,audio.currentTime,.05);
 }
 function road(){
   const roadW=Math.min(W*.72,500),left=(W-roadW)/2,right=left+roadW;
@@ -265,7 +276,7 @@ function update(dt){
   coinSpawn-=dt;if(coinSpawn<=0){spawnCoin();coinSpawn=rand(1.1,1.9)}
   for(let i=traffic.length-1;i>=0;i--){
     const car=traffic[i];car.y+=travel*car.speed;
-    if(!car.passed&&car.y>player.y+player.h*.2){car.passed=true;addBurst(car.x,player.y-25,"#58e6ff",3)}
+    if(!car.passed&&car.y>player.y+player.h*.2){car.passed=true;trafficPassSound(car.x-player.x);addBurst(car.x,player.y-25,"#58e6ff",3)}
     if(Math.abs(car.x-player.x)<(car.w+player.w)*.39&&Math.abs(car.y-player.y)<(car.h+player.h)*.39){shake=.35;endGame();return}
     if(car.y>H+100)traffic.splice(i,1);
   }
