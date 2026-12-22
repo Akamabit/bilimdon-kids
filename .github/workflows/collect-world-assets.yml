@@ -15,8 +15,7 @@ jobs:
     steps:
       - name: Prepare folders
         run: |
-          mkdir -p collected-assets/{urban,roguelike,town,foliage,ui,audio}
-          mkdir -p collected-assets/source-zips
+          mkdir -p collected-assets/{urban,roguelike,town,foliage,ui,audio,source-zips}
       - name: Download CC0 art packs
         run: |
           set -euo pipefail
@@ -25,12 +24,15 @@ jobs:
           curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/tiny-town.zip' -o collected-assets/source-zips/kenney-tiny-town.zip
           curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/foliage-pack.zip' -o collected-assets/source-zips/kenney-foliage-pack.zip
           curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/ui-pack.zip' -o collected-assets/source-zips/kenney-ui-pack.zip
-      - name: Download CC0 audio packs
+      - name: Download open CC0 audio assets
         run: |
           set -euo pipefail
-          curl -fL --retry 3 'https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip' -o collected-assets/source-zips/kenney-rpg-audio.zip
-          curl -fL --retry 3 'https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip' -o collected-assets/source-zips/kenney-ui-audio.zip
-          curl -fL --retry 3 'https://kenney.nl/media/pages/assets/music-jingles/f37e530b9e-1677590399/kenney_music-jingles.zip' -o collected-assets/source-zips/kenney-music-jingles.zip
+          curl -fL --retry 3 'https://codeload.github.com/GeorgeQLe/assets-sfx-combat/zip/refs/heads/main' -o collected-assets/source-zips/kenney-sfx-cc0-github-mirror.zip
+          curl -fL --retry 3 'https://codeload.github.com/Calinou/kenney-ui-audio/zip/refs/heads/master' -o collected-assets/source-zips/kenney-ui-audio-github-mirror.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/uncle-sheepsky/duru-ai-cc0-bgm/main/mp3/duru-roomscene-lofi.mp3' -o collected-assets/audio/duru-roomscene-lofi.mp3
+          curl -fL --retry 3 'https://raw.githubusercontent.com/uncle-sheepsky/duru-ai-cc0-bgm/main/mp3/duru-arcade-vibe.mp3' -o collected-assets/audio/duru-arcade-vibe.mp3
+          curl -fL --retry 3 'https://raw.githubusercontent.com/uncle-sheepsky/duru-ai-cc0-bgm/main/LICENSE' -o collected-assets/audio/DURU-CC0-LICENSE.txt
+          curl -fL --retry 3 'https://raw.githubusercontent.com/uncle-sheepsky/duru-ai-cc0-bgm/main/README.md' -o collected-assets/audio/DURU-README.md
       - name: Extract all packs separately
         run: |
           set -euo pipefail
@@ -39,15 +41,18 @@ jobs:
           unzip -q collected-assets/source-zips/kenney-tiny-town.zip -d collected-assets/town
           unzip -q collected-assets/source-zips/kenney-foliage-pack.zip -d collected-assets/foliage
           unzip -q collected-assets/source-zips/kenney-ui-pack.zip -d collected-assets/ui
-          unzip -q collected-assets/source-zips/kenney-rpg-audio.zip -d collected-assets/audio/rpg
-          unzip -q collected-assets/source-zips/kenney-ui-audio.zip -d collected-assets/audio/ui
-          unzip -q collected-assets/source-zips/kenney-music-jingles.zip -d collected-assets/audio/music-jingles
+          mkdir -p collected-assets/audio/kenney-sfx collected-assets/audio/kenney-ui
+          unzip -q collected-assets/source-zips/kenney-sfx-cc0-github-mirror.zip -d /tmp/kenney-sfx
+          cp -R /tmp/kenney-sfx/assets-sfx-combat-main/assets/kenney/. collected-assets/audio/kenney-sfx/
+          cp -R /tmp/kenney-sfx/assets-sfx-combat-main/LICENSES collected-assets/audio/kenney-sfx/
+          unzip -q collected-assets/source-zips/kenney-ui-audio-github-mirror.zip -d /tmp/kenney-ui
+          cp -R /tmp/kenney-ui/kenney-ui-audio-master/addons/kenney_ui_audio/. collected-assets/audio/kenney-ui/
       - name: Add source and license notes
         run: |
           cat > collected-assets/README_UZ.md <<'EOF'
           # Umumiy Online World: boshlang'ich asset to'plami
 
-          Barcha fayllar alohida papkalarda saqlandi. Turli art-packlarni bitta sahnada aralashtirishdan oldin vizual moslik tekshirilishi kerak.
+          Fayllar manba paketlari bo'yicha alohida papkalarda saqlandi. Turli art-packlarni bitta sahnada aralashtirishdan oldin vizual moslik tekshirilishi kerak.
 
           ## Tarkib
           - urban/: Kenney RPG Urban Pack
@@ -55,32 +60,41 @@ jobs:
           - town/: Kenney Tiny Town (3/4 view, alohida uslub sifatida ko'rib chiqing)
           - foliage/: Kenney Foliage Pack
           - ui/: Kenney UI Pack
-          - audio/rpg/: Kenney RPG Audio
-          - audio/ui/: Kenney UI Audio
-          - audio/music-jingles/: Kenney Music Jingles
+          - audio/kenney-sfx/: Kenney effektlari va RPG foley
+          - audio/kenney-ui/: UI click/switch tovushlari
+          - audio/: 2 ta fon musiqasi namunalari
           - source-zips/: asl ZIP paketlari
 
           ## Litsenziya
-          Kenney paketlari CC0 1.0 Universal deb ko'rsatilgan. CC0 materiallardan tijoriy loyihalarda foydalanish va o'zgartirish mumkin; muallifni ko'rsatish majburiy emas, lekin minnatdorchilik sifatida tavsiya etiladi.
-          Asl ZIP ichidagi README va LICENSE fayllarini ham saqlang. Har qanday uchinchi tomon materialini keyin qo'shsak, uning litsenziyasini alohida qayd etamiz.
+          Kenney paketlari CC0 1.0 Universal deb ko'rsatilgan. CC0 materiallarini tijoriy loyihalarda ishlatish va o'zgartirish mumkin; muallif ko'rsatish majburiy emas. Asl ZIP ichidagi license fayllarini saqlang.
+          Fon musiqasi CC0 1.0 deb e'lon qilingan; uning README va LICENSE fayllari shu papkada.
           EOF
           cat > collected-assets/SOURCES_AND_LICENSES.md <<'EOF'
           # Sources and Licenses
 
-          The art and audio packs below are Kenney assets, presented as CC0 1.0 Universal in their source catalog / pack pages. Keep the original license files shipped inside each archive.
+          Kenney 2D pack archive mirror (CC0 1.0 Universal):
+          https://github.com/bill2432/kenney-2d-mirror
+          Original pack pages:
+          - https://kenney.nl/assets/rpg-urban-pack
+          - https://kenney.nl/assets/roguelike-rpg-pack
+          - https://kenney.nl/assets/tiny-town
+          - https://kenney.nl/assets/foliage-pack
+          - https://kenney.nl/assets/ui-pack
 
-          - RPG Urban Pack: https://kenney.nl/assets/rpg-urban-pack
-          - Roguelike/RPG Pack: https://kenney.nl/assets/roguelike-rpg-pack
-          - Tiny Town: https://kenney.nl/assets/tiny-town
-          - Foliage Pack: https://kenney.nl/assets/foliage-pack
-          - UI Pack: https://kenney.nl/assets/ui-pack
-          - RPG Audio: https://kenney.nl/assets/rpg-audio
-          - UI Audio: https://kenney.nl/assets/ui-audio
-          - Music Jingles: https://kenney.nl/assets/music-jingles
+          Sound effects mirror (Kenney CC0 packs):
+          https://github.com/GeorgeQLe/assets-sfx-combat
+          UI Audio (Kenney CC0):
+          https://github.com/Calinou/kenney-ui-audio
 
-          CC0 1.0 text: https://creativecommons.org/publicdomain/zero/1.0/
+          Background music:
+          https://github.com/uncle-sheepsky/duru-ai-cc0-bgm
+          Tracks included: duru-roomscene-lofi.mp3, duru-arcade-vibe.mp3
+          The source README and LICENSE are copied alongside the tracks.
 
-          Important: Tiny Town uses an angled 3/4 perspective according to the catalog description. Keep it separate from top-down packs unless a visual review shows it fits.
+          CC0 1.0 text:
+          https://creativecommons.org/publicdomain/zero/1.0/
+
+          Note: Tiny Town uses an angled 3/4 perspective. Keep it separate from top-down packs unless visual review confirms compatibility.
           EOF
           find collected-assets -type f | sort > collected-assets/FILE_INDEX.txt
       - name: Build archive
