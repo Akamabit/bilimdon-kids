@@ -117,3 +117,39 @@ footer{padding-top:25px;color:#a3a5ad}
 button:focus-visible{outline:3px solid #8e77eb;outline-offset:3px}
 @media(max-width:420px){.app-shell{padding:0 14px 15px}.topbar{height:72px}.hero{min-height:255px;padding:21px 19px;border-radius:26px}.hero-copy{max-width:64%}.hero h1{font-size:31px}.hero-art{font-size:112px;right:1px;bottom:12px}.games-grid{gap:11px}.game-card{min-height:133px;padding:14px;border-radius:21px}.game-emoji{font-size:32px}.daily-note{padding:12px}.question-card{padding:15px}.question-bubble{height:112px}.answer-btn{min-height:82px;border-radius:19px}.result-screen{padding-top:25px}}
 @media(prefers-reduced-motion:reduce){.hero-art,.sun,.sparkle,.question-bubble,.result-mascot{animation:none!important}}
+
+/* VISUAL UPDATE 4: playful storybook world */
+body{background-color:#fff8e9;background-image:radial-gradient(#f5d98c55 1.3px,transparent 1.3px),radial-gradient(#c8b9ff55 1.3px,transparent 1.3px);background-position:0 0,18px 18px;background-size:36px 36px}
+.app-shell{background:linear-gradient(180deg,#fffaf0f2,#fffdf9f5 60%,#f5fbfffa);border-left:1px solid #fff;border-right:1px solid #fff}
+.hero{isolation:isolate;min-height:300px;background:linear-gradient(130deg,#cfc4ff 0%,#e8ddff 43%,#d5f6e8 100%);box-shadow:inset 0 0 0 2px #ffffff90,0 8px 0 #d9cdfa,0 16px 28px #6953b51a}
+.hero:before{width:210px;height:210px;right:4px;top:-112px;background:#fff9}
+.hero:after{width:130px;height:130px;right:105px;bottom:-84px;background:#fff8b866}
+.hero-copy{max-width:61%}
+.hero h1{font-size:clamp(34px,8vw,45px);line-height:1.03;text-shadow:0 2px #ffffff70}
+.hero p{font-weight:700;color:#69738d}
+.hero-art{right:5px;bottom:8px;width:45%;height:100%;display:flex;align-items:flex-end;justify-content:center;font-size:initial;transform:none;animation:none}
+.hero-mascot{font-size:clamp(118px,31vw,174px);line-height:1;display:block;filter:drop-shadow(0 12px 5px #4d3a8128);animation:bearDance 3.4s ease-in-out infinite;transform-origin:bottom center}
+.hero-art .sun{right:4px;top:39px}
+.hero-heart{position:absolute;right:20px;bottom:42px;font-size:27px;animation:heartFloat 2.1s ease-in-out infinite}
+.sparkle{z-index:2}
+.section-heading{align-items:flex-end}
+.section-heading h2{font-size:clamp(19px,5vw,22px)}
+.game-card{min-height:151px;border-radius:25px;border:2px solid #fff;box-shadow:0 6px 0 #2734510c,0 12px 22px #2734510b;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
+.game-card:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 10px 0 #2734510b,0 18px 28px #27345112}
+.game-card:nth-child(even):hover{transform:translateY(-5px) rotate(1deg)}
+.game-emoji{display:inline-grid;place-items:center;width:55px;height:55px;border-radius:19px;background:#ffffffa8;box-shadow:inset 0 -3px #ffffff9c;font-size:34px}
+.card-letters .game-emoji{transform:rotate(-5deg)}.card-numbers .game-emoji{transform:rotate(4deg)}.card-colors .game-emoji{transform:rotate(-4deg)}.card-animals .game-emoji{transform:rotate(5deg)}
+.game-card b{font-size:18px;letter-spacing:-.3px}
+.daily-note{border:2px solid #fff;background:linear-gradient(100deg,#fff2c9,#fffdf3);box-shadow:0 5px 0 #f5e8c7,0 10px 20px #987a270d}
+.primary-btn{position:relative;overflow:hidden}
+.primary-btn:after{content:"";position:absolute;top:-80%;left:-35%;width:25%;height:260%;background:#ffffff35;transform:rotate(25deg);transition:left .5s}
+.primary-btn:hover:after{left:120%}
+.music-btn{border:2px solid #fff;background:linear-gradient(145deg,#fff,#f3edff);box-shadow:0 4px 0 #e7def9;color:#6950ca}
+.music-btn[aria-pressed="true"]{background:linear-gradient(145deg,#e6dcff,#d8ccff);box-shadow:0 4px 0 #c4b4f4}
+.answer-btn{position:relative;overflow:hidden}
+.answer-btn:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff55,transparent 55%);pointer-events:none}
+.answer-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 0 #e6e1d7,0 12px 20px #26334b0c}
+.result-screen{background:radial-gradient(ellipse at 50% 30%,#fff2c5 0,transparent 58%)}
+@keyframes bearDance{0%,100%{transform:translateY(0) rotate(-4deg)}30%{transform:translateY(-10px) rotate(2deg)}60%{transform:translateY(-4px) rotate(5deg)}}
+@keyframes heartFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.12)}}
+@media(max-width:420px){.hero{min-height:255px}.hero-art{width:43%;right:0}.hero-mascot{font-size:clamp(105px,31vw,130px)}.hero-heart{right:9px;bottom:35px}.game-card{min-height:140px}}
