@@ -1,0 +1,95 @@
+name: Collect shared-world game assets
+
+on:
+  push:
+    branches: [asset-collection-temp]
+    paths:
+      - .github/workflows/collect-world-assets.yml
+
+permissions:
+  contents: read
+
+jobs:
+  collect-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare folders
+        run: |
+          mkdir -p collected-assets/{urban,roguelike,town,foliage,ui,audio}
+          mkdir -p collected-assets/source-zips
+      - name: Download CC0 art packs
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/rpg-urban-pack.zip' -o collected-assets/source-zips/kenney-rpg-urban-pack.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/roguelike-rpg-pack.zip' -o collected-assets/source-zips/kenney-roguelike-rpg-pack.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/tiny-town.zip' -o collected-assets/source-zips/kenney-tiny-town.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/foliage-pack.zip' -o collected-assets/source-zips/kenney-foliage-pack.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/ui-pack.zip' -o collected-assets/source-zips/kenney-ui-pack.zip
+      - name: Download CC0 audio packs
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 'https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip' -o collected-assets/source-zips/kenney-rpg-audio.zip
+          curl -fL --retry 3 'https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip' -o collected-assets/source-zips/kenney-ui-audio.zip
+          curl -fL --retry 3 'https://kenney.nl/media/pages/assets/music-jingles/f37e530b9e-1677590399/kenney_music-jingles.zip' -o collected-assets/source-zips/kenney-music-jingles.zip
+      - name: Extract all packs separately
+        run: |
+          set -euo pipefail
+          unzip -q collected-assets/source-zips/kenney-rpg-urban-pack.zip -d collected-assets/urban
+          unzip -q collected-assets/source-zips/kenney-roguelike-rpg-pack.zip -d collected-assets/roguelike
+          unzip -q collected-assets/source-zips/kenney-tiny-town.zip -d collected-assets/town
+          unzip -q collected-assets/source-zips/kenney-foliage-pack.zip -d collected-assets/foliage
+          unzip -q collected-assets/source-zips/kenney-ui-pack.zip -d collected-assets/ui
+          unzip -q collected-assets/source-zips/kenney-rpg-audio.zip -d collected-assets/audio/rpg
+          unzip -q collected-assets/source-zips/kenney-ui-audio.zip -d collected-assets/audio/ui
+          unzip -q collected-assets/source-zips/kenney-music-jingles.zip -d collected-assets/audio/music-jingles
+      - name: Add source and license notes
+        run: |
+          cat > collected-assets/README_UZ.md <<'EOF'
+          # Umumiy Online World: boshlang'ich asset to'plami
+
+          Barcha fayllar alohida papkalarda saqlandi. Turli art-packlarni bitta sahnada aralashtirishdan oldin vizual moslik tekshirilishi kerak.
+
+          ## Tarkib
+          - urban/: Kenney RPG Urban Pack
+          - roguelike/: Kenney Roguelike/RPG Pack
+          - town/: Kenney Tiny Town (3/4 view, alohida uslub sifatida ko'rib chiqing)
+          - foliage/: Kenney Foliage Pack
+          - ui/: Kenney UI Pack
+          - audio/rpg/: Kenney RPG Audio
+          - audio/ui/: Kenney UI Audio
+          - audio/music-jingles/: Kenney Music Jingles
+          - source-zips/: asl ZIP paketlari
+
+          ## Litsenziya
+          Kenney paketlari CC0 1.0 Universal deb ko'rsatilgan. CC0 materiallardan tijoriy loyihalarda foydalanish va o'zgartirish mumkin; muallifni ko'rsatish majburiy emas, lekin minnatdorchilik sifatida tavsiya etiladi.
+          Asl ZIP ichidagi README va LICENSE fayllarini ham saqlang. Har qanday uchinchi tomon materialini keyin qo'shsak, uning litsenziyasini alohida qayd etamiz.
+          EOF
+          cat > collected-assets/SOURCES_AND_LICENSES.md <<'EOF'
+          # Sources and Licenses
+
+          The art and audio packs below are Kenney assets, presented as CC0 1.0 Universal in their source catalog / pack pages. Keep the original license files shipped inside each archive.
+
+          - RPG Urban Pack: https://kenney.nl/assets/rpg-urban-pack
+          - Roguelike/RPG Pack: https://kenney.nl/assets/roguelike-rpg-pack
+          - Tiny Town: https://kenney.nl/assets/tiny-town
+          - Foliage Pack: https://kenney.nl/assets/foliage-pack
+          - UI Pack: https://kenney.nl/assets/ui-pack
+          - RPG Audio: https://kenney.nl/assets/rpg-audio
+          - UI Audio: https://kenney.nl/assets/ui-audio
+          - Music Jingles: https://kenney.nl/assets/music-jingles
+
+          CC0 1.0 text: https://creativecommons.org/publicdomain/zero/1.0/
+
+          Important: Tiny Town uses an angled 3/4 perspective according to the catalog description. Keep it separate from top-down packs unless a visual review shows it fits.
+          EOF
+          find collected-assets -type f | sort > collected-assets/FILE_INDEX.txt
+      - name: Build archive
+        run: |
+          cd collected-assets
+          zip -qr ../shared-world-assets.zip .
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-world-assets
+          path: shared-world-assets.zip
+          retention-days: 30
