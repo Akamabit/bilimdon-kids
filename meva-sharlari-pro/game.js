@@ -169,7 +169,7 @@ class GameScene extends Phaser.Scene {
     const balloon=this.add.image(x,y,"balloon")
       .setDisplaySize(Phaser.Math.Between(72,105),Phaser.Math.Between(98,135))
       .setTint(Phaser.Utils.Array.GetRandom(BALLOON_TINTS)).setDepth(2);
-    balloon.vx=dir*Phaser.Math.FloatBetween(19, forty());
+    balloon.vx=dir*Phaser.Math.FloatBetween(19,42);
     balloon.baseY=y;
     balloon.phase=Phaser.Math.FloatBetween(0,Math.PI*2);
     balloon.floatSpeed=Phaser.Math.FloatBetween(.55,1.15);
@@ -187,10 +187,10 @@ class GameScene extends Phaser.Scene {
     // Natural wood handle and fork, with layered strokes for a painted finish.
     g.lineStyle(28,0x70401f,1);g.beginPath();g.moveTo(360,1255);g.lineTo(360,1055);g.strokePath();
     g.lineStyle(19,0xb8753c,1);g.beginPath();g.moveTo(360,1252);g.lineTo(360,1055);g.strokePath();
-    g.lineStyle(27,0x70401f,1);g.beginPath();g.moveTo(360,1060);g.quadraticCurveTo(322,1000,290,900);g.strokePath();
-    g.beginPath();g.moveTo(360,1060);g.quadraticCurveTo(398,1000,430,900);g.strokePath();
-    g.lineStyle(14,0xd89a54,1);g.beginPath();g.moveTo(360,1060);g.quadraticCurveTo(322,1000,290,900);g.strokePath();
-    g.beginPath();g.moveTo(360,1060);g.quadraticCurveTo(398,1000,430,900);g.strokePath();
+    g.lineStyle(27,0x70401f,1);g.beginPath();g.moveTo(360,1060);g.lineTo(344,1018);g.lineTo(315,965);g.lineTo(290,900);g.strokePath();
+    g.beginPath();g.moveTo(360,1060);g.lineTo(376,1018);g.lineTo(405,965);g.lineTo(430,900);g.strokePath();
+    g.lineStyle(14,0xd89a54,1);g.beginPath();g.moveTo(360,1060);g.lineTo(344,1018);g.lineTo(315,965);g.lineTo(290,900);g.strokePath();
+    g.beginPath();g.moveTo(360,1060);g.lineTo(376,1018);g.lineTo(405,965);g.lineTo(430,900);g.strokePath();
     // Small glossy accents.
     g.lineStyle(3,0xffd39a,.72);g.beginPath();g.moveTo(352,1230);g.lineTo(352,1080);g.strokePath();
   }
@@ -353,7 +353,6 @@ class GameScene extends Phaser.Scene {
     document.getElementById("birds").textContent=this.birdCount;
   }
 }
-function forty(){ return 42; }
 function birdCount() {
   const el=document.getElementById("birds");
   el.textContent=String(Number(el.textContent||0)+1);
