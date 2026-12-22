@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#67c7ff"/><stop offset=".52" stop-color="#a8e4ff"/><stop offset="1" stop-color="#effcff"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff8c6" stop-opacity=".95"/><stop offset="1" stop-color="#fff4bd" stop-opacity="0"/></radialGradient>
+ <linearGradient id="hill"><stop stop-color="#a8e5cf"/><stop offset="1" stop-color="#d1f1d8"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="720" height="1280" fill="url(#sky)"/>
+<circle cx="120" cy="240" r="185" fill="url(#sun)"/>
+<g opacity=".5" filter="url(#blur)" fill="#fff"><ellipse cx="520" cy="300" rx="170" ry="60"/><ellipse cx="190" cy="600" rx="190" ry="52"/></g>
+<path d="M0 880 Q120 760 255 870 T520 850 T720 815 V1280 H0Z" fill="#a8e6d1" opacity=".62"/>
+<path d="M0 1020 Q160 890 320 1005 T720 955 V1280 H0Z" fill="#d0f0d6" opacity=".84"/>
+<path d="M0 1150 Q190 1070 360 1145 T720 1100 V1280 H0Z" fill="#e1f5ce"/>
+<g fill="#fff" opacity=".32"><circle cx="80" cy="170" r="4"/><circle cx="600" cy="180" r="5"/><circle cx="650" cy="540" r="3"/><circle cx="310" cy="390" r="4"/></g>
+</svg>
