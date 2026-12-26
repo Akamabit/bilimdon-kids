@@ -27,7 +27,7 @@ The SQL schema is applied automatically at startup.
 
 Deploy this repository as a Node web service with the service root directory set to `server`, build command `npm install`, and start command `npm start`. Attach a PostgreSQL database and set `DATABASE_URL`. Set `NODE_ENV=production`.
 
-When the frontend remains on GitHub Pages, add its exact origin to `FRONTEND_ORIGINS` (for this project: `https://akamabit.github.io`). The API uses credentialed CORS and a Secure, HttpOnly, SameSite=None session cookie for cross-origin HTTPS requests. If possible, serving the frontend and API from the same HTTPS origin is simpler and more resilient to browser third-party-cookie restrictions.
+When the frontend remains on GitHub Pages, add its exact origin to `FRONTEND_ORIGINS` (for this project: `https://akamabit.github.io`) and edit the repository-root `config.js` so `window.MF_API_BASE` contains the backend HTTPS origin. The API uses credentialed CORS and a Secure, HttpOnly, SameSite=None session cookie for cross-origin HTTPS requests. If possible, deploy this service with the repository root available so it serves `index.html` and `app.js` from the same HTTPS origin; then leave `window.MF_API_BASE` empty. Same-origin hosting avoids third-party-cookie restrictions.
 
 ## API overview
 
