@@ -24,7 +24,7 @@ button.primary{background:var(--g);color:#000}.muted{color:var(--dim);font-size:
 .log{height:48vh;min-height:250px;overflow:auto}.hide{display:none!important}
 .topic-title{font-weight:bold;font-size:16px;cursor:pointer}.topic-title:hover{text-decoration:underline}
 .actions{display:flex;gap:8px}.actions button{width:auto;font-size:12px;padding:7px 10px}
-.tag{color:var(--dim)}.empty{padding:24px 4px;text-align:center;color:var(--dim)}.walletline{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed var(--d);padding:9px 11px;margin:10px 0;color:var(--dim);font-size:12px}.walletline strong{color:var(--g);font-size:16px}.post-card{border:1px solid var(--d);padding:13px;margin:12px 0}.post-card h3{margin:4px 0 8px;font-size:16px;color:var(--g)}.post-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:#c5f7cf}.vote-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.vote-button{width:auto;padding:7px 10px;margin:0;font-size:12px}.vote-button.active-like{background:#063b16;border-color:#00ff41}.vote-button.active-dislike{background:#3b0909;border-color:#ff5555;color:#ff7777}.post-score{font-size:12px;color:var(--dim);margin-left:auto}.toolbar{display:flex;gap:7px;flex-wrap:wrap}.toolbar button{width:auto;font-size:12px;padding:8px}.comment{border-left:2px solid var(--d);padding:8px 10px;margin:8px 0}.notice{padding:9px;border:1px solid #6b4b00;color:#e0c16a;font-size:12px;margin:10px 0}
+.tag{color:var(--dim)}.empty{padding:24px 4px;text-align:center;color:var(--dim)}
 footer{padding:12px 2px 24px}
 @media(max-width:520px){main{padding:10px}header{font-size:19px}.log{height:55vh}}
 </style>
@@ -43,26 +43,51 @@ footer{padding:12px 2px 24px}
 </svg></button></header>
 <section id="entry">
 <h1>Global dasturchilar hamjamiyati</h1><p>Savol bering, fikr almashing, birga yechim toping.</p>
-<div class="walletline"><span>ANONIM HAMYON</span><strong id="entryBalance">1 000 tanga</strong></div>
 <div class="row"><input id="nick" maxlength="24" placeholder="Taxallus (ixtiyoriy)"><button type="button" id="randomBtn" aria-label="Tasodifiy taxallus">↻</button></div>
-<button type="button" class="primary" id="enterBtn">[ HAMJAMIYATGA KIRISH ]</button><div id="connectionNotice" class="notice">Serverga ulanish tekshirilmoqda...</div>
+<button type="button" class="primary" id="enterBtn">[ GLOBAL CHATGA KIRISH ]</button>
 </section>
 <section id="chat" class="hide">
-<div class="row" style="justify-content:space-between"><b>GLOBAL CHAT</b><button type="button" style="width:auto" onclick="openPosts()">[ POSTLAR ]</button></div>
-<div class="walletline"><span>SIZ: <b id="currentNick"></b> · ANONIM SESSIYA</span><strong id="chatBalance">1 000</strong></div>
-<div class="log" id="log"><div class="empty">Xabarlar yuklanmoqda...</div></div>
+<div class="row" style="justify-content:space-between"><b>GLOBAL CHAT</b><button type="button" style="width:auto" onclick="openPosts()">[ MUHOKAMALAR ]</button></div>
+<div class="muted">Siz: <span id="currentNick"></span> · Anonim sessiya</div>
+<div class="log" id="log"><div class="empty">Hozircha xabar yo‘q. Suhbatni boshlang.</div></div>
 <form class="row" onsubmit="sendMessage(event)"><input id="message" placeholder="&gt; Xabar yozing..." maxlength="1000" autocomplete="off"><button aria-label="Yuborish">➤</button></form>
 </section>
 <section id="posts" class="hide">
 <div class="row" style="justify-content:space-between"><b>PUBLIC BOARD / MUHOKAMALAR</b><button type="button" style="width:auto" onclick="show('chat')">[ CHAT ]</button></div>
-<div class="walletline"><span>ANONIM HAMYON · <span id="postNick">Guest</span></span><strong id="postBalance">1 000 tanga</strong></div>
-<p class="muted">Like va Dislike post muallifining balansiga ta’sir qiladi.</p>
-<div class="toolbar"><button type="button" class="primary" onclick="showComposer()">[ + YANGI POST ]</button><button type="button" onclick="loadPosts('recent')">[ YANGI ]</button><button type="button" onclick="loadPosts('top')">[ TOP ]</button><button type="button" onclick="toggleLeaderboard()">[ REYTING ]</button></div>
-<div id="composer" class="hide"><h2>Yangi post</h2><input id="topicTitle" maxlength="120" placeholder="Sarlavha"><textarea id="topicBody" maxlength="5000" placeholder="Fikringiz, savolingiz yoki taklifingiz..."></textarea><div class="row"><button type="button" class="primary" onclick="publishTopic()">[ E'LON QILISH ]</button><button type="button" onclick="hideComposer()">[ BEKOR ]</button></div></div>
-<div id="leaderboardBox" class="hide"></div><div id="topicList"><div class="empty">Postlar yuklanmoqda...</div></div>
+<p class="muted">Savol, g‘oya yoki muammoni mavzu qilib joylang. Har kim javob bera oladi.</p>
+<button class="primary" type="button" onclick="showComposer()">[ + YANGI MAVZU ]</button>
+<div id="composer" class="hide">
+<h2>Yangi mavzu</h2><input id="topicTitle" maxlength="120" placeholder="Mavzu sarlavhasi">
+<textarea id="topicBody" maxlength="5000" placeholder="Nimani muhokama qilamiz?"></textarea>
+<div class="row"><button type="button" class="primary" onclick="publishTopic()">[ E'LON QILISH ]</button><button type="button" onclick="hideComposer()">[ BEKOR ]</button></div>
+</div>
+<div id="topicList"></div>
 </section>
-<section id="thread" class="hide"><button type="button" onclick="openPosts()">← MUHOKAMALARGA QAYTISH</button><div id="threadContent"></div><div id="commentList"></div><form onsubmit="addComment(event)"><textarea id="commentText" maxlength="2000" placeholder="Kommentariya yozing..."></textarea><button class="primary">[ KOMMENTARIYA YUBORISH ]</button></form></section>
-<footer class="muted">MetaForum · Anonim dasturchilar hamjamiyati<br><span id="footerMode">Ulanish holati tekshirilmoqda...</span></footer>
+<section id="thread" class="hide">
+<button type="button" onclick="openPosts()">← MUHOKAMALARGA QAYTISH</button>
+<div id="threadContent"></div>
+<form onsubmit="addComment(event)"><textarea id="commentText" maxlength="2000" placeholder="Fikringiz yoki javobingiz..."></textarea><button class="primary">[ JAVOB YUBORISH ]</button></form>
+</section>
+<footer class="muted">MetaForum MVP · Anonim kirish · Ro‘yxatdan o‘tish talab qilinmaydi<br>Hozirgi versiya brauzer ichida ishlaydigan prototip. Turli foydalanuvchilar o‘rtasida haqiqiy global chat va umumiy postlar uchun server/backend ulanishi kerak.</footer>
 </main>
-<script src="./config.js" defer></script>
-<script src="./app.js" defer></script></body></html>
+<script>
+const $=id=>document.getElementById(id);
+const names=['QovunVoy','Choyxur','LagmonBoss','Moshxo‘rda','Shovvoz','Qaymoqchi','Piyozbek','Kartoshka','TandirBola','Chakki','Qarsildoq','Beshbarmoq','Somsavoy','Choynak','QatiqDon','MantiMafia','QozonKabob','PatirPatron','Kashnich','RayhonRider','QovoqPolvon','Bodomcha','NonvoyNinja','KepakKing','Chuchvara','OshDamchi','QaziQahramon','Shashlikchi','PistaPahlavon','GummaGuru','TandirTulpor','LaganLegend','Qovurma','MastavaMan','BuvijonWiFi','MahallaBatman','PaypoqProfessor','ChoynakPilot','QarsQurs','SomsaSamuray','LagmonLord','BaliqPolvon'];
+let nickname='',messages=[],topics=JSON.parse(localStorage.getItem('mf_topics_v2')||'[]'),activeTopic=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function randomNick(){let n;do{n=names[Math.floor(Math.random()*names.length)]}while(n===$('nick').value);$('nick').value=n;}
+function enter(){nickname=$('nick').value.trim()||names[Math.floor(Math.random()*names.length)];$('nick').value=nickname;$('currentNick').textContent=nickname;show('chat');}
+function show(id){['entry','chat','posts','thread'].forEach(x=>$(x).classList.toggle('hide',x!==id));if(id==='chat')renderMessages();if(id==='posts')renderTopics();}
+function openPosts(){show('posts');}
+function renderMessages(){$('log').innerHTML=messages.length?messages.map(m=>'<div class="msg"><div class="meta">['+esc(m.time)+'] &lt;'+esc(m.name)+'&gt;</div>'+esc(m.text)+'</div>').join(''):'<div class="empty">Hozircha xabar yo‘q. Suhbatni boshlang.</div>';$('log').scrollTop=$('log').scrollHeight;}
+function sendMessage(e){e.preventDefault();let t=$('message').value.trim();if(!t)return;messages.push({name:nickname||'Guest',time:new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}),text:t});$('message').value='';renderMessages();}
+function showComposer(){$('composer').classList.remove('hide');$('topicTitle').focus();}
+function hideComposer(){$('composer').classList.add('hide');$('topicTitle').value='';$('topicBody').value='';}
+function publishTopic(){let title=$('topicTitle').value.trim(),body=$('topicBody').value.trim();if(!title||!body){alert('Sarlavha va matnni kiriting.');return;}topics.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title,body,author:nickname||'Guest',time:new Date().toISOString(),comments:[]});saveTopics();hideComposer();renderTopics();}
+function saveTopics(){localStorage.setItem('mf_topics_v2',JSON.stringify(topics));}
+function renderTopics(){let el=$('topicList');if(!topics.length){el.innerHTML='<div class="empty">Hali mavzu yo‘q. Birinchi mavzuni siz boshlang.</div>';return;}el.innerHTML=topics.map(t=>'<article class="topic"><div class="meta">'+esc(new Date(t.time).toLocaleString('uz-UZ'))+' · &lt;'+esc(t.author)+'&gt; · '+t.comments.length+' javob</div><div class="topic-title" role="button" tabindex="0" onclick="openThread(\''+t.id+'\')">'+esc(t.title)+'</div><p>'+esc(t.body.length>240?t.body.slice(0,240)+'…':t.body)+'</p><div class="actions"><button type="button" onclick="openThread(\''+t.id+'\')">[ MUHOKAMANI OCHISH ]</button></div></article>').join('');}
+function openThread(id){activeTopic=topics.find(t=>t.id===id);if(!activeTopic)return;let comments=activeTopic.comments.map(c=>'<div class="msg"><div class="meta">&lt;'+esc(c.author)+'&gt; · '+esc(new Date(c.time).toLocaleString('uz-UZ'))+'</div>'+esc(c.text)+'</div>').join('');$('threadContent').innerHTML='<h2>'+esc(activeTopic.title)+'</h2><div class="meta">Mavzu muallifi: &lt;'+esc(activeTopic.author)+'&gt; · '+esc(new Date(activeTopic.time).toLocaleString('uz-UZ'))+'</div><p>'+esc(activeTopic.body)+'</p><hr style="border:0;border-top:1px dashed var(--d)"><h3>Javoblar ('+activeTopic.comments.length+')</h3>'+(comments||'<p class="muted">Hali javob yo‘q. Birinchi bo‘lib fikr bildiring.</p>');$('commentText').value='';show('thread');}
+function addComment(e){e.preventDefault();let text=$('commentText').value.trim();if(!text||!activeTopic)return;activeTopic.comments.push({author:nickname||'Guest',text,time:new Date().toISOString()});saveTopics();openThread(activeTopic.id);}
+$('randomBtn').addEventListener('click',randomNick);$('enterBtn').addEventListener('click',enter);$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});
+randomNick();
+</script></body></html>
