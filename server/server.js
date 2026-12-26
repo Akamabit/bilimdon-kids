@@ -69,7 +69,7 @@ const names = [
 ];
 
 function randomNickname() {
-  return names[crypto.randomInt(names.length)] + '_' + crypto.randomBytes(2).toString('hex').slice(0, 3);
+  return names[crypto.randomInt(names.length)];
 }
 
 function getCookie(req, name) {
