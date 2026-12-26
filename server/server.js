@@ -440,6 +440,8 @@ app.get('/api/coins/leaderboard', async (_req, res) => {
 const webRoot = path.resolve(__dirname, '..');
 app.get('/', (_req, res) => res.sendFile(path.join(webRoot, 'index.html')));
 app.get('/index.html', (_req, res) => res.sendFile(path.join(webRoot, 'index.html')));
+app.get('/app.js', (_req, res) => res.type('application/javascript').sendFile(path.join(webRoot, 'app.js')));
+app.get('/config.js', (_req, res) => res.type('application/javascript').sendFile(path.join(webRoot, 'config.js')));
 
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API endpoint topilmadi.' });
