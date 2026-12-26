@@ -163,7 +163,8 @@ async function fetchPosts(userId, sort = 'recent', limit = 50) {
     : 'p.created_at DESC';
   const query = `
     SELECT p.id, p.title, p.body, p.created_at, p.like_count, p.dislike_count,
-      a.nickname AS author,
+      a.nickname AS author, (p.author_id = $1) AS is_mine,
+      (SELECT COUNT(*)::int FROM comments c WHERE c.post_id = p.id) AS comment_count,
       COALESCE(v.vote_type, 0)::int AS my_vote
     FROM posts p
     JOIN anonymous_users a ON a.id = p.author_id
@@ -176,7 +177,7 @@ async function fetchPosts(userId, sort = 'recent', limit = 50) {
   return result.rows.map(row => ({
     id: row.id, title: row.title, body: row.body, author: row.author,
     createdAt: row.created_at, likes: row.like_count, dislikes: row.dislike_count,
-    score: row.like_count - row.dislike_count, myVote: row.my_vote
+    score: row.like_count - row.dislike_count, myVote: row.my_vote, isMine: row.is_mine, commentCount: row.comment_count
   }));
 }
 
@@ -191,6 +192,8 @@ app.get('/api/bootstrap', async (req, res) => {
     leaderboard: leaderboard.rows.map(row => ({ nickname: row.nickname, balance: Number(row.balance) }))
   });
 });
+
+app.get('/api/me', async (req, res) => { res.json({ me: publicUser(req.user) }); });
 
 app.get('/api/posts', async (req, res) => {
   const sort = req.query.sort === 'top' ? 'top' : 'recent';
@@ -244,8 +247,13 @@ app.post('/api/posts/:id/vote', rateLimit({
       return res.status(403).json({ error: 'O‘z postingizga ovoz bera olmaysiz.' });
     }
 
-    const userResult = await client.query('SELECT balance FROM anonymous_users WHERE id = $1 FOR UPDATE', [req.user.id]);
-    const oldBalance = Number(userResult.rows[0].balance);
+    const lockedUsers = await client.query(
+      'SELECT id, balance FROM anonymous_users WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+      [[post.author_id, req.user.id]]
+    );
+    const userBalances = new Map(lockedUsers.rows.map(row => [row.id, Number(row.balance)]));
+    const oldBalance = userBalances.get(post.author_id);
+    const voterBalance = userBalances.get(req.user.id);
     const oldResult = await client.query(
       'SELECT vote_type, applied_delta FROM votes WHERE post_id = $1 AND user_id = $2 FOR UPDATE',
       [post.id, req.user.id]
@@ -255,19 +263,20 @@ app.post('/api/posts/:id/vote', rateLimit({
 
     if (oldVote === vote) {
       await client.query('COMMIT');
-      return res.json({ balance: oldBalance, myVote: oldVote, likes: post.like_count, dislikes: post.dislike_count });
+      return res.json({ voterBalance, authorBalance: oldBalance, myVote: oldVote, likes: post.like_count, dislikes: post.dislike_count, authorBalanceDelta: 0 });
     }
 
-    // Reverse the actual effect of the previous vote, then apply the new vote.
+    // Only the post author earns or loses coins. Undo this voter's previous contribution,
+    // then apply the new vote while keeping the author's balance at or above zero.
     const baseBalance = Math.max(0, oldBalance - oldApplied);
-    const newBalance = vote === 0 ? baseBalance : Math.max(0, baseBalance + vote);
-    const appliedDelta = newBalance - baseBalance;
-    const netDelta = newBalance - oldBalance;
+    const newAuthorBalance = vote === 0 ? baseBalance : Math.max(0, baseBalance + vote);
+    const appliedDelta = newAuthorBalance - baseBalance;
+    const netDelta = newAuthorBalance - oldBalance;
 
     const likes = Number(post.like_count) - (oldVote === 1 ? 1 : 0) + (vote === 1 ? 1 : 0);
     const dislikes = Number(post.dislike_count) - (oldVote === -1 ? 1 : 0) + (vote === -1 ? 1 : 0);
 
-    await client.query('UPDATE anonymous_users SET balance = $1 WHERE id = $2', [newBalance, req.user.id]);
+    await client.query('UPDATE anonymous_users SET balance = $1 WHERE id = $2', [newAuthorBalance, post.author_id]);
     await client.query('UPDATE posts SET like_count = $1, dislike_count = $2, updated_at = NOW() WHERE id = $3', [likes, dislikes, post.id]);
 
     if (vote === 0) {
@@ -290,7 +299,7 @@ app.post('/api/posts/:id/vote', rateLimit({
     }
 
     await client.query('COMMIT');
-    res.json({ balance: newBalance, myVote: vote, likes, dislikes, authorBalanceDelta: netDelta });
+    res.json({ voterBalance, authorBalance: newAuthorBalance, myVote: vote, likes, dislikes, authorBalanceDelta: netDelta });
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
@@ -302,7 +311,7 @@ app.post('/api/posts/:id/vote', rateLimit({
 app.get('/api/posts/:id', async (req, res) => {
   const postResult = await pool.query(
     `SELECT p.id, p.title, p.body, p.created_at, p.like_count, p.dislike_count,
-      a.nickname AS author, COALESCE(v.vote_type, 0)::int AS my_vote
+      a.nickname AS author, (p.author_id = $2) AS is_mine, COALESCE(v.vote_type, 0)::int AS my_vote
      FROM posts p
      JOIN anonymous_users a ON a.id = p.author_id
      LEFT JOIN votes v ON v.post_id = p.id AND v.user_id = $2
@@ -320,7 +329,7 @@ app.get('/api/posts/:id', async (req, res) => {
   res.json({
     post: {
       id: p.id, title: p.title, body: p.body, author: p.author, createdAt: p.created_at,
-      likes: p.like_count, dislikes: p.dislike_count, score: p.like_count - p.dislike_count, myVote: p.my_vote
+      likes: p.like_count, dislikes: p.dislike_count, score: p.like_count - p.dislike_count, myVote: p.my_vote, isMine: p.is_mine
     },
     comments: comments.rows.map(c => ({ id: c.id, body: c.body, author: c.author, createdAt: c.created_at }))
   });
