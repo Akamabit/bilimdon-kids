@@ -64,24 +64,4 @@ footer{padding:12px 2px 24px}
 <section id="thread" class="hide"><button type="button" onclick="openPosts()">← MUHOKAMALARGA QAYTISH</button><div id="threadContent"></div><div id="commentList"></div><form onsubmit="addComment(event)"><textarea id="commentText" maxlength="2000" placeholder="Kommentariya yozing..."></textarea><button class="primary">[ KOMMENTARIYA YUBORISH ]</button></form></section>
 <footer class="muted">MetaForum · Anonim dasturchilar hamjamiyati<br><span id="footerMode">Ulanish holati tekshirilmoqda...</span></footer>
 </main>
-<script>
-const $=id=>document.getElementById(id);
-const names=['QovunVoy','Choyxur','LagmonBoss','Moshxo‘rda','Shovvoz','Qaymoqchi','Piyozbek','Kartoshka','TandirBola','Chakki','Qarsildoq','Beshbarmoq','Somsavoy','Choynak','QatiqDon','MantiMafia','QozonKabob','PatirPatron','Kashnich','RayhonRider','QovoqPolvon','Bodomcha','NonvoyNinja','KepakKing','Chuchvara','OshDamchi','QaziQahramon','Shashlikchi','PistaPahlavon','GummaGuru','TandirTulpor','LaganLegend','Qovurma','MastavaMan','BuvijonWiFi','MahallaBatman','PaypoqProfessor','ChoynakPilot','QarsQurs','SomsaSamuray','LagmonLord','BaliqPolvon'];
-let nickname='',messages=[],topics=JSON.parse(localStorage.getItem('mf_topics_v2')||'[]'),activeTopic=null;
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function randomNick(){let n;do{n=names[Math.floor(Math.random()*names.length)]}while(n===$('nick').value);$('nick').value=n;}
-function enter(){nickname=$('nick').value.trim()||names[Math.floor(Math.random()*names.length)];$('nick').value=nickname;$('currentNick').textContent=nickname;show('chat');}
-function show(id){['entry','chat','posts','thread'].forEach(x=>$(x).classList.toggle('hide',x!==id));if(id==='chat')renderMessages();if(id==='posts')renderTopics();}
-function openPosts(){show('posts');}
-function renderMessages(){$('log').innerHTML=messages.length?messages.map(m=>'<div class="msg"><div class="meta">['+esc(m.time)+'] &lt;'+esc(m.name)+'&gt;</div>'+esc(m.text)+'</div>').join(''):'<div class="empty">Hozircha xabar yo‘q. Suhbatni boshlang.</div>';$('log').scrollTop=$('log').scrollHeight;}
-function sendMessage(e){e.preventDefault();let t=$('message').value.trim();if(!t)return;messages.push({name:nickname||'Guest',time:new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}),text:t});$('message').value='';renderMessages();}
-function showComposer(){$('composer').classList.remove('hide');$('topicTitle').focus();}
-function hideComposer(){$('composer').classList.add('hide');$('topicTitle').value='';$('topicBody').value='';}
-function publishTopic(){let title=$('topicTitle').value.trim(),body=$('topicBody').value.trim();if(!title||!body){alert('Sarlavha va matnni kiriting.');return;}topics.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title,body,author:nickname||'Guest',time:new Date().toISOString(),comments:[]});saveTopics();hideComposer();renderTopics();}
-function saveTopics(){localStorage.setItem('mf_topics_v2',JSON.stringify(topics));}
-function renderTopics(){let el=$('topicList');if(!topics.length){el.innerHTML='<div class="empty">Hali mavzu yo‘q. Birinchi mavzuni siz boshlang.</div>';return;}el.innerHTML=topics.map(t=>'<article class="topic"><div class="meta">'+esc(new Date(t.time).toLocaleString('uz-UZ'))+' · &lt;'+esc(t.author)+'&gt; · '+t.comments.length+' javob</div><div class="topic-title" role="button" tabindex="0" onclick="openThread(\''+t.id+'\')">'+esc(t.title)+'</div><p>'+esc(t.body.length>240?t.body.slice(0,240)+'…':t.body)+'</p><div class="actions"><button type="button" onclick="openThread(\''+t.id+'\')">[ MUHOKAMANI OCHISH ]</button></div></article>').join('');}
-function openThread(id){activeTopic=topics.find(t=>t.id===id);if(!activeTopic)return;let comments=activeTopic.comments.map(c=>'<div class="msg"><div class="meta">&lt;'+esc(c.author)+'&gt; · '+esc(new Date(c.time).toLocaleString('uz-UZ'))+'</div>'+esc(c.text)+'</div>').join('');$('threadContent').innerHTML='<h2>'+esc(activeTopic.title)+'</h2><div class="meta">Mavzu muallifi: &lt;'+esc(activeTopic.author)+'&gt; · '+esc(new Date(activeTopic.time).toLocaleString('uz-UZ'))+'</div><p>'+esc(activeTopic.body)+'</p><hr style="border:0;border-top:1px dashed var(--d)"><h3>Javoblar ('+activeTopic.comments.length+')</h3>'+(comments||'<p class="muted">Hali javob yo‘q. Birinchi bo‘lib fikr bildiring.</p>');$('commentText').value='';show('thread');}
-function addComment(e){e.preventDefault();let text=$('commentText').value.trim();if(!text||!activeTopic)return;activeTopic.comments.push({author:nickname||'Guest',text,time:new Date().toISOString()});saveTopics();openThread(activeTopic.id);}
-$('randomBtn').addEventListener('click',randomNick);$('enterBtn').addEventListener('click',enter);$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});
-randomNick();
-</script></body></html>
+<script src="./app.js" defer></script></body></html>
